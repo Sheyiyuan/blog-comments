@@ -939,7 +939,7 @@ async function main() {
 		ensureDir(path.dirname(targetPath));
 		fs.writeFileSync(targetPath, frontmatter, "utf8");
 		const created = [path.relative(ROOT, targetPath)];
-		if (isFiction && cover.trim() === "")
+		if (isFiction || useFolder)
 			ensureDir(path.join(workDir, "images"));
 		for (const file of chapterFiles) {
 			ensureDir(path.dirname(file.path));
