@@ -12,7 +12,7 @@
 - 响应式布局（移动端/桌面端）
 - 目录（TOC）、RSS、Sitemap
 - Pagefind 本地全文搜索（构建时自动生成索引）
-- 扩展 Markdown：数学公式（KaTeX）、Mermaid、Admonition、GitHub 卡片等
+- 扩展 Markdown：数学公式（KaTeX）、Mermaid、Admonition、注音（Ruby）、GitHub 卡片等
 - 代码块增强：Expressive Code（行号、可折叠、语言徽章、自定义复制按钮、自动换行）
 
 ## 在原主题基础上的优化/增强（本仓库定制项）
@@ -338,6 +338,30 @@ $$
 \int_a^b f(x)\,dx
 $$
 ```
+
+### 注音（Ruby）
+
+两种写法，输出完全一致（`<ruby class="md-ruby">汉字<rt>hànzì</rt></ruby>`）：
+
+```md
+:ruby[汉字]{rt="hànzì"}
+
+{汉字|hànzì}
+```
+
+- 简写式也接受全角竖线：`{汉字｜hànzì}`；可连续写多段：`{长|cháng}{城|chéng}`。
+- 简写式在**表格单元格**内必须把竖线转义为 `\|`，否则会被当作列分隔符：
+
+  ```md
+  | 词 | 注音 |
+  | --- | --- |
+  | {长城\|chángchéng} | OK |
+  ```
+
+- 在 `.mdx` 文件中**只能用指令式**。`.mdx` 的 `{...}` 会被解析成 JSX 表达式：简写式 `{汉字|hànzì}` 会变成表达式 `汉字 | hànzì`，构建期不报错，但页面运行时抛 `ReferenceError`。指令式在 `.mdx` 中工作正常（输出原生 `<ruby>` / `<rt>`）。
+- 想原样显示而不要注音时，用行内代码包起来：`` `{汉字|hànzì}` ``。反斜杠转义 `\{` **无效**（CommonMark 会先把 `\{` 还原成 `{`，插件拿不到转义信息）。
+- 注音文本带 `data-pagefind-ignore`，不进入 Pagefind 索引，避免拼音与汉字重复命中。
+- 实现见 `src/plugins/remark-ruby.mjs`，样式见 `src/styles/markdown-extend.styl`（`rt` 默认 0.5em、次要文字色）。
 
 ## 搜索（Pagefind）
 

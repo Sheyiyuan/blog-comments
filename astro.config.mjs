@@ -28,6 +28,7 @@ import { remarkEssaysGallery } from "./src/plugins/remark-essays-gallery.js";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkMermaidAddon } from "./src/plugins/remark-mermaid-addon.mjs";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
+import { remarkRuby } from "./src/plugins/remark-ruby.mjs";
 
 // https://astro.build/config
 const site = process.env.ASTRO_SITE ?? "https://blog.sheyiyuan.com/";
@@ -124,6 +125,7 @@ export default defineConfig({
 			remarkDirective,
 			remarkSectionize,
 			parseDirectiveNode,
+			remarkRuby,
 		],
 		rehypePlugins: [
 			rehypeKatex,
