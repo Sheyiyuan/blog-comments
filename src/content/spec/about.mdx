@@ -4,6 +4,7 @@ import CollapsibleSection from '../../components/misc/CollapsibleSection.astro';
 import DailyFortune from '../../components/misc/DailyFortune.svelte';
 import Timeline from '../../components/misc/Timeline.astro';
 import EquipmentList from '../../components/misc/EquipmentList.astro';
+import KeyboardHeatmap from '../../components/misc/KeyboardHeatmap.astro';
 
 import statusSvg from './images/status.svg';
 import hanpaiPng from './images/hanpai.png';
@@ -63,6 +64,12 @@ import hanpaiPng from './images/hanpai.png';
 ## 牢社的生产力工坊
 
 <EquipmentList />
+
+### 指尖轨迹
+
+顺手给自己折腾了一个只统计按天击键次数的轻量小工具 [Keycount](https://github.com/Sheyiyuan/keycount)（不记录按键顺序和内容，放心不会把密码打上去），用来把日常敲代码、写字和瞎折腾的痕迹汇总成一张键盘热力图：
+
+<KeyboardHeatmap />
 
 ## 关于本站
 

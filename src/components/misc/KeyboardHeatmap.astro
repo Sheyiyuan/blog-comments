@@ -1,0 +1,47 @@
+---
+interface Props {
+	hubUrl?: string;
+	layout?: string;
+	palette?: string;
+	range?: string;
+}
+
+const {
+	hubUrl = "https://keycount-hub.sheyiyuan.com",
+	layout = "tkl",
+	palette = "indigo",
+	range = "all",
+} = Astro.props;
+
+const base = `${hubUrl.replace(/\/$/, "")}/embed/heatmap.svg?device=all&range=${encodeURIComponent(range)}&layout=${encodeURIComponent(layout)}&palette=${encodeURIComponent(palette)}`;
+const lightSrc = `${base}&theme=light`;
+const darkSrc = `${base}&theme=dark`;
+---
+
+<div class="my-5">
+  <a
+    href={hubUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="block not-prose transition-opacity hover:opacity-95"
+    title="查看完整键盘热力图面板"
+  >
+    <img
+      src={lightSrc}
+      alt="Keyboard Heatmap (Light)"
+      loading="lazy"
+      decoding="async"
+      class="block dark:hidden w-full h-auto rounded-xl"
+    />
+    <img
+      src={darkSrc}
+      alt="Keyboard Heatmap (Dark)"
+      loading="lazy"
+      decoding="async"
+      class="hidden dark:block w-full h-auto rounded-xl"
+    />
+  </a>
+  <div class="mt-1.5 text-center text-xs opacity-60">
+    全设备永久累计按键热力图 · 由自建 <a href="https://github.com/Sheyiyuan/keycount" target="_blank" rel="noopener noreferrer">Keycount</a> 实时同步
+  </div>
+</div>
