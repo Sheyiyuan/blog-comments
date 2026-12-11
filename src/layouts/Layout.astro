@@ -4,6 +4,7 @@ import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
+import GlobalMascot from "@components/GlobalMascot.astro";
 import GlobalMouseSpark from "@components/GlobalMouseSpark.astro";
 import ImageWrapper from "@components/misc/ImageWrapper.astro";
 import { glassConfig, profileConfig, siteConfig } from "@/config";
@@ -321,6 +322,7 @@ const bannerOffset =
 		)}
 		<ConfigCarrier></ConfigCarrier>
 		<GlobalMouseSpark />
+		<GlobalMascot />
 		<slot />
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->

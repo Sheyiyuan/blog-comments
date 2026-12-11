@@ -1,0 +1,39 @@
+---
+import { siteConfig } from "@/config";
+import { url } from "../utils/url-utils";
+
+const mascotConfig = {
+	enable: siteConfig.mascot?.enable ?? true,
+	position: siteConfig.mascot?.position ?? "bottom-right",
+	size: siteConfig.mascot?.size ?? 172,
+	mobileSize: siteConfig.mascot?.mobileSize ?? 116,
+	offsetX: siteConfig.mascot?.offsetX ?? 12,
+	offsetY: siteConfig.mascot?.offsetY ?? 0,
+	zIndex: siteConfig.mascot?.zIndex ?? 45,
+	closable: siteConfig.mascot?.closable ?? true,
+	draggable: siteConfig.mascot?.draggable ?? true,
+	snapBottom: siteConfig.mascot?.snapBottom ?? true,
+	src: siteConfig.mascot?.src ?? "",
+};
+const scriptUrl = url("/scripts/svg-puppet-mascot.js");
+---
+
+{mascotConfig.enable && (
+	<>
+		<svg-puppet
+			id="global-svg-puppet"
+			position={mascotConfig.position}
+			follow="window"
+			size={String(mascotConfig.size)}
+			mobile-size={String(mascotConfig.mobileSize)}
+			offset-x={String(mascotConfig.offsetX)}
+			offset-y={String(mascotConfig.offsetY)}
+			z-index={String(mascotConfig.zIndex)}
+			closable={mascotConfig.closable ? "true" : "false"}
+			allow-drag={mascotConfig.draggable ? "true" : "false"}
+			snap-bottom={mascotConfig.snapBottom ? "true" : "false"}
+			src={mascotConfig.src || undefined}
+		></svg-puppet>
+		<script is:inline defer charset="utf-8" src={scriptUrl}></script>
+	</>
+)}

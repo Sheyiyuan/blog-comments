@@ -91,6 +91,19 @@ export const siteConfig: SiteConfig = {
 		enableTrail: true,
 		zIndex: 9999,
 	},
+	mascot: {
+		/** 是否启用全局鼠标跟随看板娘（头顶拖动摸头开心 / 短按戳身困倦 / 长按身体拖动 / 右键调大小与吸附） */
+		enable: true,
+		position: "bottom-right",
+		size: 172,
+		mobileSize: 116,
+		offsetX: 12,
+		offsetY: 0,
+		zIndex: 45,
+		closable: true,
+		draggable: true,
+		snapBottom: true,
+	},
 	favicon: [
 		{
 			/** 浏览器标签页图标（相对 `public/`） */

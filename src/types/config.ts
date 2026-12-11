@@ -68,6 +68,31 @@ export type SiteConfig = {
 		zIndex?: number;
 	};
 
+	/** 全局看板娘（SVG Puppet）配置 */
+	mascot?: {
+		enable: boolean;
+		/** 悬浮位置 */
+		position?: "bottom-right" | "bottom-left";
+		/** 桌面端宽度（px） */
+		size?: number;
+		/** 移动端宽度（px） */
+		mobileSize?: number;
+		/** 距离左右边缘间距（px） */
+		offsetX?: number;
+		/** 距离底部间距（px） */
+		offsetY?: number;
+		/** 层级（默认 45，位于正文之上、导航栏与鼠标特效之下） */
+		zIndex?: number;
+		/** 是否允许访客收起 */
+		closable?: boolean;
+		/** 是否允许长按身体拖动 */
+		draggable?: boolean;
+		/** 是否开启底部吸附（关闭后可自由停放屏幕任意位置） */
+		snapBottom?: boolean;
+		/** 自定义模型 JSON URL（留空使用内置 Q 版角色） */
+		src?: string;
+	};
+
 	favicon: Favicon[];
 };
 
