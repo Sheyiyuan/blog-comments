@@ -172,17 +172,21 @@ let delay = 0;
 				})}
 
 				<div
-					class="card-base onload-animation rounded-[var(--radius-large)] px-6 py-6 text-75 md:px-9"
+					class="card-base onload-animation rounded-[var(--radius-large)] px-6 py-8 text-75 md:px-9"
 					data-fiction-filter-empty
 					hidden
 				>
-					{i18n(I18nKey.noFictionMatch)}
+					<div class="flex flex-col items-center justify-center gap-3 text-center">
+						<img src="/icons/32.webp" alt="放大镜搜索" width="76" height="76" class="w-[4.75rem] h-[4.75rem] object-contain select-none" />
+						<p>{i18n(I18nKey.noFictionMatch)}</p>
+					</div>
 				</div>
 			</>
 		)
 	}
 
-	<footer class="onload-animation mt-2 text-sm text-50">
+	<footer class="onload-animation mt-4 flex items-center gap-2.5 text-sm text-50">
+		<img src="/icons/34.webp" alt="捧书阅读" width="36" height="36" class="w-9 h-9 object-contain select-none" />
 		{
 			works.length > 0 && (
 				<span>

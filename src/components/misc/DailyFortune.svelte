@@ -9,6 +9,7 @@ type FortuneTier = {
 	max: number;
 	title: string;
 	description: string;
+	sticker: string;
 };
 
 const fortuneTiers: FortuneTier[] = [
@@ -17,42 +18,49 @@ const fortuneTiers: FortuneTier[] = [
 		max: 5,
 		title: "大成功",
 		description: "外神眷顾！今日代码一行不改即刻上线，Arch 滚动丝滑顺畅，世界线变动率 0.00%。",
+		sticker: "/icons/16.webp",
 	},
 	{
 		min: 6,
 		max: 12,
 		title: "极难成功",
 		description: "灵感迸发！这使你充满了决心，逻辑严丝合缝，足以洞穿复杂的问题。",
+		sticker: "/icons/30.webp",
 	},
 	{
 		min: 13,
 		max: 30,
 		title: "困难成功",
 		description: "稳扎稳打。今天的 Bug 像被安抚的骰娘一样乖巧，虽然还是想折腾，但效率显著提高。",
+		sticker: "/icons/04.webp",
 	},
 	{
 		min: 31,
 		max: 60,
 		title: "成功",
 		description: "普通的一天。虽有半途而废的冲动，但好歹能完成当天的 Commit，San 值保持稳定。",
+		sticker: "/icons/25.webp",
 	},
 	{
 		max: 95,
 		min: 61,
 		title: "失败",
 		description: "理性丧失。文档读起来像克苏鲁神话一样晦涩，逻辑检定未通过，建议多喝热水少折腾。",
+		sticker: "/icons/28.webp",
 	},
 	{
 		min: 96,
 		max: 100,
 		title: "大失败",
 		description: "理智归零！键盘产生了自我意识并拒绝工作，建议立刻物理休眠，否则可能触发 rm -rf /* 惨案。",
+		sticker: "/icons/21.webp",
 	},
 ];
 
 let fortuneValue: number | null = null;
 let fortuneTitle = "";
 let fortuneDescription = "";
+let fortuneSticker = "/icons/31.webp";
 let dateLabel = "";
 let revealed = false;
 
@@ -142,14 +150,24 @@ onMount(() => {
 	fortuneValue = score;
 	fortuneTitle = fortune.title;
 	fortuneDescription = fortune.description;
+	fortuneSticker = fortune.sticker;
 	});
 </script>
 
 <div class="daily-fortune-card">
 	<div class="daily-fortune-head">
-		<div>
-			<div class="daily-fortune-title">掷骰子看今天运势</div>
-			<div class="daily-fortune-subtitle">由半拍基于你的访客标识和今天的日期生成。</div>
+		<div class="daily-fortune-head-main">
+			<img
+				src="/icons/31.webp"
+				alt="掷骰子"
+				width="56"
+				height="56"
+				class="daily-fortune-head-sticker"
+			/>
+			<div>
+				<div class="daily-fortune-title">掷骰子看今天运势</div>
+				<div class="daily-fortune-subtitle">由半拍基于你的访客标识和今天的日期生成。</div>
+			</div>
 		</div>
 		<button class="daily-fortune-button" onclick={revealFortune}>
 			掷个 1d100
@@ -160,6 +178,13 @@ onMount(() => {
 		<div class="daily-fortune-result" role="status" aria-live="polite">
 			<div class="daily-fortune-meta">{dateLabel} · 今日判定</div>
 			<div class="daily-fortune-score-row">
+				<img
+					src={fortuneSticker}
+					alt={fortuneTitle}
+					width="72"
+					height="72"
+					class="daily-fortune-result-sticker"
+				/>
 				<div class="daily-fortune-score">{fortuneValue}</div>
 				<div>
 					<div class="daily-fortune-tier">{fortuneTitle}</div>
@@ -185,6 +210,28 @@ onMount(() => {
 		justify-content: space-between;
 		align-items: center;
 		flex-wrap: wrap;
+	}
+
+	.daily-fortune-head-main {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.daily-fortune-head-sticker {
+		width: 56px;
+		height: 56px;
+		margin: 0 !important;
+		object-fit: contain;
+		flex-shrink: 0;
+	}
+
+	.daily-fortune-result-sticker {
+		width: 72px;
+		height: 72px;
+		margin: 0 !important;
+		object-fit: contain;
+		flex-shrink: 0;
 	}
 
 	.daily-fortune-title {

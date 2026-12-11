@@ -90,7 +90,10 @@ onMount(async () => {
 
 <div class="card-base onload-animation px-8 py-6" style="animation-delay: var(--content-delay);">
     {#if groups.length === 0}
-        <p class="text-75">没有找到匹配的条目。</p>
+        <div class="flex flex-col items-center justify-center gap-3 py-8 text-center">
+            <img src="/icons/32.webp" alt="放大镜搜索" width="80" height="80" class="w-20 h-20 object-contain select-none" />
+            <p class="text-75">没有找到匹配的条目。</p>
+        </div>
     {/if}
     {#each groups as group}
         <div>

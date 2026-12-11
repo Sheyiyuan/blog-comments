@@ -20,10 +20,23 @@ const isConfigValid =
 		<div id="giscus-container" class="giscus"></div>
 
 		<div id="giscus-fallback" class="giscus-fallback" hidden>
-			<div class="giscus-fallback-title">评论加载失败</div>
-			<div class="giscus-fallback-desc">
-				当前无法连接评论服务（giscus.app）。
-				可能是网络、代理、浏览器扩展或隐私防护策略导致。你可以稍后重试，或切换网络后再访问。
+			<div class="flex items-center gap-3.5">
+				<img
+					src="/icons/35.webp"
+					alt="断网修线"
+					width="60"
+					height="60"
+					loading="lazy"
+					decoding="async"
+					class="w-14 h-14 shrink-0 object-contain select-none"
+				/>
+				<div>
+					<div class="giscus-fallback-title">评论加载失败</div>
+					<div class="giscus-fallback-desc">
+						当前无法连接评论服务（giscus.app）。
+						可能是网络、代理、浏览器扩展或隐私防护策略导致。你可以稍后重试，或切换网络后再访问。
+					</div>
+				</div>
 			</div>
 		</div>
 

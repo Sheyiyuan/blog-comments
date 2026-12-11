@@ -1,4 +1,3 @@
-import { availableMemory } from "node:process";
 import type {
 	ExpressiveCodeConfig,
 	FriendsConfig,

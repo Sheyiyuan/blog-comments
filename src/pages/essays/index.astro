@@ -43,8 +43,11 @@ const interval = 50;
 				/>
 			))
 		)}
-		<p id="essay-tag-empty" class="card-base hidden rounded-[var(--radius-large)] px-6 py-6 text-75 md:px-9">
-			没有找到带这个标签的随笔。
-		</p>
+		<div id="essay-tag-empty" class="card-base hidden rounded-[var(--radius-large)] px-6 py-8 text-75 md:px-9">
+			<div class="flex flex-col items-center justify-center gap-3 text-center">
+				<img src="/icons/32.webp" alt="放大镜搜索" width="76" height="76" class="w-[4.75rem] h-[4.75rem] object-contain select-none" />
+				<p>没有找到带这个标签的随笔。</p>
+			</div>
+		</div>
 	</div>
 </MainGridLayout>

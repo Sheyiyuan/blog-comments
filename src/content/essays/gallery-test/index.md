@@ -13,9 +13,15 @@ comments: true
 
 |  |  |  |
 |---|---|---|
-| ![icon 01](./icons/01.png) | ![icon 02](./icons/02.png) | ![icon 03](./icons/03.png) |
-| ![icon 04](./icons/04.png) | ![icon 05](./icons/05.png) | ![icon 06](./icons/06.png) |
-| ![icon 07](./icons/07.png) | ![icon 08](./icons/08.png) | ![icon 09](./icons/09.png) |
-| ![icon 10](./icons/10.png) | ![icon 11](./icons/11.png) | ![icon 12](./icons/12.png) |
-| ![icon 13](./icons/13.png) | ![icon 14](./icons/14.png) | ![icon 15](./icons/15.png) |
-| ![icon 16](./icons/16.png) | ![icon 17](./icons/17.png) | ![icon 18](./icons/18.png) |
+| ![icon 01](./icons/01.webp) | ![icon 02](./icons/02.webp) | ![icon 03](./icons/03.webp) |
+| ![icon 04](./icons/04.webp) | ![icon 05](./icons/05.webp) | ![icon 06](./icons/06.webp) |
+| ![icon 07](./icons/07.webp) | ![icon 08](./icons/08.webp) | ![icon 09](./icons/09.webp) |
+| ![icon 10](./icons/10.webp) | ![icon 11](./icons/11.webp) | ![icon 12](./icons/12.webp) |
+| ![icon 13](./icons/13.webp) | ![icon 14](./icons/14.webp) | ![icon 15](./icons/15.webp) |
+| ![icon 16](./icons/16.webp) | ![icon 17](./icons/17.webp) | ![icon 18](./icons/18.webp) |
+| ![icon 19](./icons/19.webp) | ![icon 20](./icons/20.webp) | ![icon 21](./icons/21.webp) |
+| ![icon 22](./icons/22.webp) | ![icon 23](./icons/23.webp) | ![icon 24](./icons/24.webp) |
+| ![icon 25](./icons/25.webp) | ![icon 26](./icons/26.webp) | ![icon 27](./icons/27.webp) |
+| ![icon 28](./icons/28.webp) | ![icon 29](./icons/29.webp) | ![icon 30](./icons/30.webp) |
+| ![icon 31](./icons/31.webp) | ![icon 32](./icons/32.webp) | ![icon 33](./icons/33.webp) |
+| ![icon 34](./icons/34.webp) | ![icon 35](./icons/35.webp) | ![icon 36](./icons/36.webp) |

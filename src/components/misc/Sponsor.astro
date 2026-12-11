@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import { sponsorConfig } from "@/config";
+import { url } from "@utils/url-utils";
 
 interface Props {
 	class?: string;
@@ -12,25 +13,42 @@ const cfg = sponsorConfig;
 const methods = (cfg?.methods ?? []).filter((m) => !!m?.qrImage);
 const dialogId = "sponsor-dialog";
 const columnCount = Math.min(2, Math.max(1, methods.length));
+const sponsorStickerUrl = url("/icons/23.webp");
 ---
 
 {cfg?.enable && methods.length > 0 && (
 	<div
 		class:list={[
 			className,
-			"rounded-xl card-base px-6 md:px-7 py-5 flex flex-col gap-4",
+			"group rounded-xl card-base px-6 md:px-7 py-5 flex flex-col gap-4",
 		]}
 	>
-		<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-			{cfg.tip ? (
-				<div class="text-sm text-black/60 dark:text-white/60">{cfg.tip}</div>
-			) : (
-				<div></div>
-			)}
+		<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+			<div class="flex items-center gap-3.5 min-w-0">
+				<img
+					src={sponsorStickerUrl}
+					alt="谢谢老板"
+					width="60"
+					height="60"
+					loading="lazy"
+					decoding="async"
+					class="w-14 h-14 sm:w-[3.75rem] sm:h-[3.75rem] shrink-0 object-contain select-none transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-3"
+				/>
+				<div class="flex flex-col gap-0.5 min-w-0">
+					<div class="text-sm font-bold text-black/85 dark:text-white/85">
+						{cfg.title}
+					</div>
+					{cfg.tip && (
+						<div class="text-sm text-black/60 dark:text-white/60 leading-relaxed">
+							{cfg.tip}
+						</div>
+					)}
+				</div>
+			</div>
 
 			<button
 				type="button"
-				class="btn-card rounded-xl px-5 h-11 inline-flex items-center justify-center font-bold gap-2 active:scale-[0.98]"
+				class="btn-card rounded-xl px-5 h-11 shrink-0 inline-flex items-center justify-center font-bold gap-2 active:scale-[0.98]"
 				data-sponsor-open={dialogId}
 			>
 				<Icon
@@ -43,13 +61,31 @@ const columnCount = Math.min(2, Math.max(1, methods.length));
 
 		<dialog id={dialogId} class="sponsor-dialog">
 			<div class="sponsor-dialog__panel rounded-2xl card-base px-6 md:px-7 py-6" style={`--sponsor-cols: ${columnCount};`}>
-				<div class="flex items-start justify-between gap-4 mb-4">
-					<div class="font-bold text-lg text-black/90 dark:text-white/90">
-						{cfg.title}
+				<div class="flex items-center justify-between gap-4 mb-4">
+					<div class="flex items-center gap-3">
+						<img
+							src={sponsorStickerUrl}
+							alt="谢谢老板"
+							width="48"
+							height="48"
+							loading="lazy"
+							decoding="async"
+							class="w-12 h-12 shrink-0 object-contain select-none"
+						/>
+						<div>
+							<div class="font-bold text-lg text-black/90 dark:text-white/90">
+								{cfg.title}
+							</div>
+							{cfg.tip && (
+								<div class="text-xs text-black/55 dark:text-white/55 mt-0.5">
+									{cfg.tip}
+								</div>
+							)}
+						</div>
 					</div>
 					<button
 						type="button"
-						class="btn-card rounded-lg w-10 h-10 flex items-center justify-center"
+						class="btn-card rounded-lg w-10 h-10 shrink-0 flex items-center justify-center"
 						data-sponsor-close
 						aria-label="Close"
 					>
