@@ -4,18 +4,14 @@ published: 2026-03-15 23:38
 description: "记录一次 Gitea 遭遇 Spam 批量注册和恶意建仓后的应急处置过程，包括止血、筛选、批量删除与后续加固建议。"
 image: "images/spam.png"
 firstLineIndent: "0em"
-tags: 
-  - Gitea
-  - DevOps
+tags:
+  - "Gitea"
+  - "运维"
   - "安全"
   - "应急响应"
-  - "运维"
   - "事故复盘"
-  - Spam
-  - "账号治理"
-  - "数据清理"
   - "命令行"
-category: "技术分享"
+category: "Linux 与运维"
 draft: false
 pin: 0
 comments: true

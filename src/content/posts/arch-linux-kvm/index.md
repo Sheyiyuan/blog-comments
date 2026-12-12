@@ -3,15 +3,13 @@ title: "Arch Linux 中的虚拟机"
 description: "在 Arch Linux 上用 KVM/QEMU 搭建虚拟机：检查 CPU 虚拟化、安装虚拟机管理器并完成基础配置。"
 
 published: 2025-10-01
-category: "技术分享"
-tags: 
+category: "Linux 与运维"
+tags:
   - "Arch Linux"
   - "KVM"
-  - "Linux"
   - "QEMU"
-  - "安装"
-  - "操作系统"
   - "虚拟机"
+  - "安装"
   - "配置"
 image: "images/1759294285-E3ABD65F-436A-4EFC-A655-2B1EE75C63A0.png"
 ---

@@ -9,7 +9,7 @@ tags:
     - "调试"
     - "Astro"
     - "Swup"
-category: "前端开发"
+category: "前端学习笔记"
 draft: false
 pin: 0
 comments: true

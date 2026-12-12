@@ -3,12 +3,12 @@ title: "Arch Linux 脚本安装与 GNOME 桌面环境配置指南"
 description: "我第三次安装 Arch Linux 的完整记录：脚本安装、GNOME 桌面环境配置、输入法与常用软件，以及前两次翻车的教训。"
 
 published: 2025-09-30
-category: "技术分享"
-tags: 
+category: "Linux 与运维"
+tags:
   - "Arch Linux"
   - "Linux"
+  - "GNOME"
   - "安装"
-  - "操作系统"
   - "美化"
   - "配置"
 image: "images/1759239147-arch-scaled.webp"

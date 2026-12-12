@@ -1,7 +1,7 @@
 ---
 published: 2026-03-06 09:25
 title: "2026春节AI新闻回顾"
-tags: ["随笔"]
+tags: ["AI"]
 pin: 0
 comments: true
 draft: false

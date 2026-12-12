@@ -4,17 +4,14 @@ published: 2026-05-24 11:35
 description: "写给正在学计算机、被 AI 消息轰炸到焦虑的你：看清 AI 交互的本质，理解 Agent 的核心概念，洞察迭代规律与泡沫的结构性来源，掌握 AI 发展的命运法则。"
 image: "images/cover.jpeg"
 firstLineIndent: "0em"
-tags: 
-    - "AI"
-    - "提示词工程"
-    - "Agent"
-    - "ReAct"
-    - "MCP"
-    - "Skill"
-    - "AGI"
-    - "AI 泡沫"
-    - "OpenClaw"
-category: "技术分享"
+tags:
+  - "AI"
+  - "Agent"
+  - "提示词工程"
+  - "ReAct"
+  - "MCP"
+  - "AI 泡沫"
+category: "杂谈"
 draft: false
 pin: 0
 comments: true

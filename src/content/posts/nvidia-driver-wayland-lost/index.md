@@ -6,16 +6,13 @@ description: "Debian 13 安装 NVIDIA 闭源驱动后 Wayland 选项消失、外
 image: "images/nvidia.jpg"
 firstLineIndent: "0em"
 tags:
-    - Debian
-    - Linux
-    - NVIDIA
-    - Wayland
-    - GDM
-    - Xorg
-    - "显卡驱动"
-    - "显示器"
-    - "故障排查"
-category: "技术分享"
+  - "Debian"
+  - "Linux"
+  - "NVIDIA"
+  - "Wayland"
+  - "显卡驱动"
+  - "故障排查"
+category: "Linux 与运维"
 draft: false
 pin: 0
 comments: true

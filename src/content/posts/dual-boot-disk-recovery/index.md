@@ -4,20 +4,14 @@ published: 2026-02-13 18:41
 description: "装完 Debian 后 Windows 磁盘突然「消失」，从排查到找回数据的完整复盘，以及双系统安装的避坑建议。"
 image: "images/Your-Device-Ran-into-a-Problem.jpg"
 firstLineIndent: "0em"
-tags: 
-    - Linux
-    - Debian
-    - Windows
-    - 双系统
-    - RAID
-    - AHCI
-    - BitLocker
-    - GRUB
-    - 硬盘
-    - 启动引导
-    - Dell
-    - 快速启动
-category: "技术分享"
+tags:
+  - "Linux"
+  - "Windows"
+  - "Debian"
+  - "双系统"
+  - "启动引导"
+  - "硬盘"
+category: "Linux 与运维"
 draft: false
 pin: 0
 comments: true

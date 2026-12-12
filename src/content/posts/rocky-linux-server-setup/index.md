@@ -4,18 +4,14 @@ published: 2025-10-20 09:57
 description: "新服务器上手 Rocky Linux 的开荒记录：SSH 安全设置、防火墙、Docker 等基础环境配置。"
 image: "image/rocky-linux.png"
 firstLineIndent: "0em"
-tags: 
-    - "Linux"
-    - "Rocky Linux"
-    - "服务器"
-    - "运维"
-    - "SSH"
-    - "Docker"
-    - "1Panel"
-    - "Caddy"
-    - "WordPress"
-    - "迁移"
-category: "技术分享"
+tags:
+  - "Linux"
+  - "Rocky Linux"
+  - "服务器"
+  - "运维"
+  - "SSH"
+  - "Docker"
+category: "Linux 与运维"
 draft: false
 pin: 0
 comments: true

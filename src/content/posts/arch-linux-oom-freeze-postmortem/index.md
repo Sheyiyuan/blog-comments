@@ -5,22 +5,13 @@ description: "公司 32 GB 内存的 Arch Linux 开发机一跑多路 AI Agent �
 image: "images/cover.jpg"
 firstLineIndent: "0em"
 tags:
-  [
-    "Arch Linux",
-    "Linux",
-    "OOM",
-    "内存优化",
-    "zram",
-    "Swap",
-    "Btrfs",
-    "Snapper",
-    "earlyoom",
-    "systemd",
-    "cgroup",
-    "故障排查",
-    "Agent",
-  ]
-category: "技术分享"
+  - "Arch Linux"
+  - "Linux"
+  - "OOM"
+  - "内存优化"
+  - "故障排查"
+  - "Btrfs"
+category: "Linux 与运维"
 draft: false
 pin: 0
 comments: true

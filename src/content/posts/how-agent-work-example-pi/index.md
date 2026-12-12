@@ -5,13 +5,12 @@ description: "以 pi 项目的源码为线索，从零拆解一个生产级 AI A
 image: "images/cover.png"
 firstLineIndent: "0em"
 tags:
-  - Agent
-  - AI
-  - LLM
-  - ReAct
-  - 源码阅读
-  - TypeScript
-  - 软件架构
+  - "Agent"
+  - "AI"
+  - "LLM"
+  - "ReAct"
+  - "源码阅读"
+  - "TypeScript"
 category: "技术分享"
 draft: false
 pin: 0
