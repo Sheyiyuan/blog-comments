@@ -2,34 +2,20 @@
 title: "Linux QQ Bot 部署从入门到入土——以 Debian 12 为例"
 description: "以 Debian 12 为例，从零部署 QQ Bot 的流程记录（注意：文中 NapCat 相关内容已失效）。"
 published: 2025-10-18
-category: "技术分享"
+category: "Linux 与运维"
 tags:
-    - "apt"
-    - "Bot"
-    - "Debian"
-    - "IP 地址"
-    - "Linux"
-    - "Python"
-    - "QQ"
-    - "root"
-    - "tty"
-    - "uv"
-    - "Ventoy"
-    - "Web UI"
-    - "包管理器"
-    - "命令行"
-    - "安装"
-    - "操作系统"
-    - "教程"
-    - "权限"
-    - "网络"
-    - "自动化脚本"
-    - "配置"
-    - "SealDice"
-    - "NapCat"
-    - "MaiBot"
+  - "Linux"
+  - "Debian"
+  - "Bot"
+  - "QQ"
+  - "NapCat"
+  - "教程"
 image: "images/1760767926-OIP-C.webp"
 ---
+
+> [!WARNING]
+> **本文已部分失效：NapCat 项目已被作者永久删库。**
+> 文中所有与 NapCat 相关的内容（安装脚本、文档链接、配置方法等）均已不可用，请不要再按本文的 NapCat 部分操作。其余关于 Linux、Debian、SealDice 等的通用内容仅供参考。
 
 > 本文所述内容仅作为技术分享，作者不鼓励、不提倡、不支持任何使用本文内容进行违法违规活动的行为；使用相关技术进行的违法违规活动与作者无关。
 > 
