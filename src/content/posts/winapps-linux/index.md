@@ -59,7 +59,7 @@ Windows 安装镜像请前往微软官网下载，而驱动这里我们选择 [F
 
 1. 在 `CPU` 选项中启用 `复制主机CPU配置` 并打开 XML，确保 `clock` 一项与下面一致：
 
-```
+```xml
   <clock offset="localtime">
     <timer name="rtc" tickpolicy="catchup"/>
     <timer name="pit" tickpolicy="delay"/>
@@ -146,13 +146,13 @@ Windows 安装镜像请前往微软官网下载，而驱动这里我们选择 [F
 
 首先安装`freerdp`:
 
-```
+```bash
 sudo pacman -S freerdp
 ```
 
 然后RDP测试连接是否正常：
 
-```
+```bash
 xfreerdp3 /u:"用户名" /p:"密码" /v:192.168.122.101 /cert:tofu #ip替换为你虚拟机的实际ip
 ```
 
@@ -162,14 +162,14 @@ xfreerdp3 /u:"用户名" /p:"密码" /v:192.168.122.101 /cert:tofu #ip替换为�
 
 创建`WinApps`配置目录和配置文件：
 
-```
+```bash
 mkdir ~/.config/winapps
 vim ~/.config/winapps/winapps.conf
 ```
 
 将下面内容写入配置文件：
 
-```
+```bash
 RDP_USER="用户名" 
 RDP_PASS="密码"
 RDP_IP=""
@@ -182,13 +182,13 @@ DEBUG="true"
 
 修改文件权限：
 
-```
+```bash
 chmod 600 ~/.config/winapps/winapps.conf
 ```
 
 运行WinApps安装脚本：
 
-```
+```bash
 bash <(curl https://raw.githubusercontent.com/winapps-org/winapps/main/setup.sh)
 ```
 
@@ -205,7 +205,7 @@ bash <(curl https://raw.githubusercontent.com/winapps-org/winapps/main/setup.sh)
 
 这里可能自动设置环境变量失败，如果失败了需要手动添加：
 
-```
+```bash
 echo 'export PATH=~/.local/bin:$PATH' >> ~/.zshrc && source ~/.zshrc
 ```
 

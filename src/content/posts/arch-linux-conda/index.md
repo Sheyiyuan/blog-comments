@@ -62,7 +62,7 @@ image: "images/1759242564-165613884410452.jpg"
 
 我们通过官网脚本安装`miniconda3`,这是一个最小的conda版本，不提供额外的依赖，防止conda直接破坏系统环境。
 
-```
+```bash
 wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
 bash Miniconda3-latest-Linux-x86_64.sh
 ```
@@ -74,20 +74,20 @@ bash Miniconda3-latest-Linux-x86_64.sh
 
 使用vim编辑`.zshrc`文件
 
-```
+```bash
 eval "$(~/miniconda3/bin/conda shell.zsh hook)"
 export PATH=$PATH:~/miniconda3/bin
 ```
 
 激活配置：
 
-```
+```bash
 source .zshrc
 ```
 
 我们需要在新环境而不是 `base` 环境中安装新软件包。为了避免 Conda 自动激活 `base` 环境，编辑`~/.condarc`
 
-```
+```yaml
 auto_activate_base: false
 ```
 
@@ -95,7 +95,7 @@ auto_activate_base: false
 
 在 `~/.condarc`中添加`create_default_packages` 部分。例如：
 
-```
+```yaml
 create_default_packages:
   - pip
   - ipython
@@ -111,25 +111,25 @@ create_default_packages:
 
 要使用上一节中指定的默认软件包创建名为 `myenv` 的新环境，请运行
 
-```
+```bash
  conda create --name myenv
 ```
 
 要创建不带默认软件包的新环境，请运行
 
-```
+```bash
 conda create --no-default-packages --name myenv
 ```
 
 要创建具有指定 Python 版本和软件包的环境，请运行
 
-```
+```bash
 $ conda create --name myenv python=3.9 numpy=1.23.5 astropy
 ```
 
 要激活环境
 
-```
+```bash
 conda activate myenv
 ```
 
@@ -137,19 +137,19 @@ conda activate myenv
 
 要列出所有环境
 
-```
+```bash
 conda env list
 ```
 
 #### 克隆环境
 
-```
+```bash
 conda create --name myenvclone --clone myenv
 ```
 
 #### 移除环境
 
-```
+```bash
 $ conda remove --name myenv --all
 ```
 
@@ -157,19 +157,19 @@ $ conda remove --name myenv --all
 
 要导出 `myenv` 环境中的所有软件包
 
-```
+```bash
 conda activate myenv
 conda env export > myenv.yml
 ```
 
 如果您只想包含您显式安装的软件包，请在导出时添加 `--from-history` 标志。
 
-```
+```bash
 conda env export --from-history > myenv.yml
 ```
 
 要从 `myenv.yml` 创建新环境，请运行
 
-```
+```bash
 conda env create -f myenv.yml
 ```

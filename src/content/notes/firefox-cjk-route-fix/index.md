@@ -42,7 +42,7 @@ export function getPostUrlBySlug(slug: string): string {
 
 修复后重新构建，验证生成的 HTML 中链接已正确编码：
 
-```
+```html
 href="/posts/%E5%BC%80%E6%BA%90%E5%B0%B1%E6%98%AF%E5%85%8D%E8%B4%B9..."
 ```
 

@@ -26,7 +26,7 @@ sponsor: true
 
 浏览器报错：
 
-```
+```text
 Access to fetch at 'https://api.sheyiyuan.com/exams' from origin 'http://localhost:5173'
 has been blocked by CORS policy.
 ```
@@ -84,7 +84,7 @@ CORS 定义了三类请求场景，各有不同的处理方式。
 
 不满足简单请求条件的请求，浏览器会在实际请求之前，先发一个 **OPTIONS 请求**——这就是预检（Preflight）：
 
-```
+```http
 OPTIONS /exams HTTP/1.1
 Origin: http://localhost:5173
 Access-Control-Request-Method: POST
@@ -93,7 +93,7 @@ Access-Control-Request-Headers: X-Requested-By
 
 服务器需要响应：
 
-```
+```http
 HTTP/1.1 204 No Content
 Access-Control-Allow-Origin: http://localhost:5173
 Access-Control-Allow-Methods: GET, POST
@@ -120,7 +120,7 @@ fetch('https://api.sheyiyuan.com/exams', {
 
 这时，服务器必须设置：
 
-```
+```text
 Access-Control-Allow-Origin: http://localhost:5173     // 不能是 *
 Access-Control-Allow-Credentials: true
 ```

@@ -21,7 +21,7 @@ image: "images/1759294285-E3ABD65F-436A-4EFC-A655-2B1EE75C63A0.png"
 
 在开始安装之前，我们首先要开启 CPU 对虚拟化的支持。KVM 依赖于 CPU 的虚拟化技术（如 Intel 的 `Intel VT-x` 和 AMD 的 `AMD-V`），使用下面的指令查看虚拟化是否开启：
 
-```
+```bash
 grep -E 'vmx|svm' /proc/cpuinfo
 ```
 
@@ -31,21 +31,21 @@ grep -E 'vmx|svm' /proc/cpuinfo
 
 输入下面指令更新并安装KVM需要的包：
 
-```
+```bash
 sudo pacman -Syu
 sudo pacman -S qemu-full libvirt virt-manager bridge-utils vde2 dnsmasq
 ```
 
 安装好后启动并设置开机自启服务：
 
-```
+```bash
 sudo systemctl enable --now libvirtd
 sudo systemctl enable --now virtlogd
 ```
 
 自动开启网络：
 
-```
+```bash
 sudo virsh net-start default
 sudo virsh net-autostart default
 ```
@@ -54,13 +54,13 @@ sudo virsh net-autostart default
 
 将当前用户添加到 `libvirt` 组，避免每次使用 sudo：
 
-```
+```bash
 sudo usermod -a -G libvirt $(whoami)
 ```
 
 编辑配置文件提高权限：
 
-```
+```bash
 sudo vim /etc/libvirt/qemu.conf
 # 把 user = "libvrit-qemu" 改为 user = "你的用户名"
 # 把 group = "libvirt-qemu" 改为 group = "libvirt"
@@ -69,7 +69,7 @@ sudo vim /etc/libvirt/qemu.conf
 
 在shell配置文件中添加默认uri：
 
-```
+```bash
 vim ~/.zshrc
 # 在文件尾部写入： export LIBVIRT_DEFAULT_URI="qemu:///system"
 source ~/.zshrc

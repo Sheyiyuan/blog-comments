@@ -41,7 +41,7 @@ draft: false
 
 在 Windows 中以管理员身份运行 PowerShell，输入下面的命令：
 
-```
+```cmd
 Reg add HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation /v RealTimeIsUniversal /t REG_DWORD /d 1
 ```
 
@@ -86,7 +86,7 @@ Ventoy 的具体使用方法参考官网教程或其他文档即可，操作本�
 
 使用 `iwctl` 工具连接无线网络，在命令行输入 `iwctl` 后回车进入交互式命令行。需要注意这里只建议使用英文名 Wi‑Fi，使用中文可能乱码导致无法连接。
 
-```
+```bash
 # 启动交互式命令行
 iwctl
 
@@ -106,7 +106,7 @@ exit
 
 Arch 会在每个月第一天发布最新的安装镜像。如果你的镜像不是最新的镜像，建议在 Live 环境里更新 `archinstall`，避免一些奇奇怪怪的错误。
 
-```
+```bash
 # 更新数据库（Live 环境临时用没问题；装好系统后尽量避免只用 -Sy 造成部分升级）
 pacman -Syy
 # 更新密钥与 archinstall
@@ -117,7 +117,7 @@ pacman -S --needed archlinux-keyring archinstall
 
 接下来输入 `archinstall`，回车进入安装配置 TUI 界面：
 
-```
+```bash
 archinstall
 ```
 
@@ -168,7 +168,7 @@ archinstall
 | 8TB | 91GB | 8283GB | 16TB |  |
 |  |  |  |  |  |
 
-```
+```text
  Size参考上面的表 > linux-swap
 ```
 
@@ -249,7 +249,7 @@ archinstall
 1. 选择 `Exit archinstall`，退出安装器。
 2. 挂载 Windows 的 EFI 启动分区（ESP，FAT32）。
 
-```
+```bash
    lsblk -pf #列出当前分区情况
 ```
 
@@ -257,19 +257,19 @@ archinstall
 
 > 设备名仅为示例，务必按你机器的实际输出填写，别直接照抄。
 
-```
+```bash
    mount /dev/nvme1n1p1 /mnt/winboot 
 ```
 
 3. arch-chroot
 
-```
+```bash
    arch-chroot /mnt #进入刚刚安装的系统
 ```
 
 4. 编辑 GRUB 配置启用 `os-prober`
 
-```
+```text
    vim /etc/default/grub 
 
    i键进入编辑模式
@@ -283,7 +283,7 @@ archinstall
 
 5. 禁用 watchdog：在 `GRUB_CMDLINE_LINUX_DEFAULT=""` 里添加参数
 
-```
+```text
    nowatchdog modprobe.blacklist=sp5100_tco
 ```
 
@@ -293,7 +293,7 @@ Intel CPU 用户把 `sp5100_tco` 换成 `iTCO_wdt`。
 
 7. 生成 GRUB 配置文件
 
-```
+```bash
    grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
@@ -307,13 +307,13 @@ Intel CPU 用户把 `sp5100_tco` 换成 `iTCO_wdt`。
 
 设置开机自启并立即启动 `NetworkManager` 服务：
 
-```
+```bash
 systemctl enable --now NetworkManager
 ```
 
 若为无线连接，则需要在启动 `NetworkManager` 后使用 `nmtui` 连接网络：
 
-```
+```bash
 nmtui
 ```
 
@@ -321,7 +321,7 @@ nmtui
 
 `fastfetch` 可以把系统信息和发行版 Logo 一并打印出来。通过 `pacman` 安装：
 
-```
+```bash
 pacman -S fastfetch
 ```
 
@@ -333,7 +333,7 @@ pacman -S fastfetch
 
 #### 检查头文件
 
-```
+```bash
 sudo pacman -S linux-zen-headers
 ```
 
@@ -343,13 +343,13 @@ sudo pacman -S linux-zen-headers
 
 - Intel 核显
 
-```
+```bash
 sudo pacman -S mesa lib32-mesa vulkan-intel lib32-vulkan-intel
 ```
 
 - Nvidia
 
-``` 
+```bash
 sudo pacman -S --needed nvidia-dkms nvidia-settings nvidia-utils lib32-nvidia-utils
 ```
 
@@ -357,7 +357,7 @@ sudo pacman -S --needed nvidia-dkms nvidia-settings nvidia-utils lib32-nvidia-ut
 
 - AMD 显卡一般不需要额外安装专有驱动，确认 Vulkan 相关包即可。
 
-```
+```bash
   sudo pacman -S --needed vulkan-radeon vulkan-mesa-layers
 ```
 
@@ -365,7 +365,7 @@ sudo pacman -S --needed nvidia-dkms nvidia-settings nvidia-utils lib32-nvidia-ut
 
 - NVIDIA
 
-```
+```bash
   sudo pacman -S libva-nvidia-driver
 ```
 
@@ -373,7 +373,7 @@ sudo pacman -S --needed nvidia-dkms nvidia-settings nvidia-utils lib32-nvidia-ut
 
 - 重启激活显卡驱动和字体
 
-```
+```bash
   reboot 
 ```
 
@@ -381,7 +381,7 @@ sudo pacman -S --needed nvidia-dkms nvidia-settings nvidia-utils lib32-nvidia-ut
 
 #### 安装 GNOME 最小环境
 
-```
+```bash
 sudo pacman -S --needed gnome-shell gdm gnome-control-center gnome-software flatpak
 ```
 
@@ -389,7 +389,7 @@ sudo pacman -S --needed gnome-shell gdm gnome-control-center gnome-software flat
 
 如果在安装音频相关组件时提示选择 JACK provider，一般选择 `pipewire-jack`。
 
-```
+```text
 gnome-shell GNOME 桌面最小核心
 gdm 是显示管理器（GNOME Display Manager）
 ghostty 是一个可高度自定义的终端模拟器（terminal emulator)
@@ -400,13 +400,13 @@ flatpak 是跨发行版通用的软件打包形式，通常版本更新会更及
 
 - 临时开启GDM
 
-```
+```bash
 systemctl start gdm 
 ```
 
 - 正常启动后设置 gdm 开机自启
 
-```
+```bash
 sudo systemctl enable gdm
 ```
 
@@ -414,41 +414,41 @@ sudo systemctl enable gdm
 
 - 安装声音固件
 
-```
+```bash
 sudo pacman -S --needed sof-firmware alsa-firmware alsa-ucm-conf
 ```
 
 - 安装声音服务
 
-```
+```bash
 sudo pacman -S --needed pipewire pipewire-pulse pipewire-alsa pipewire-jack wireplumber
 ```
 
 - 启用服务
 
-```
+```bash
 systemctl --user enable --now pipewire pipewire-pulse wireplumber
 ```
 
 - 可选：安装GUI（图形界面管理工具）
 
-```
+```bash
 sudo pacman -S pavucontrol 
 ```
 
 #### 启用蓝牙
 
-```
+```bash
 sudo pacman -S --needed bluez bluez-utils
 ```
 
-```
+```bash
 sudo systemctl enable --now bluetooth
 ```
 
 #### 安装高级网络配置工具nm-connection-editor
 
-```
+```bash
 sudo pacman -S --needed network-manager-applet dnsmasq
 ```
 
@@ -458,13 +458,13 @@ sudo pacman -S --needed network-manager-applet dnsmasq
 
 AUR 上很多包在无代理环境下很难下载，所以建议先把网络环境准备好。
 
-```
+```bash
   sudo vim /etc/pacman.conf
 ```
 
 文件底部写入（ctrl+shift+V粘贴）：
 
-```
+```ini
   [archlinuxcn]
   Server = https://mirrors.ustc.edu.cn/archlinuxcn/$arch 
   Server = https://mirrors.tuna.tsinghua.edu.cn/archlinuxcn/$arch 
@@ -474,7 +474,7 @@ AUR 上很多包在无代理环境下很难下载，所以建议先把网络环�
 
 同步数据库并安装 archlinuxcn 密钥
 
-```
+```bash
   sudo pacman -Syu --needed archlinuxcn-keyring
 ```
 
@@ -482,25 +482,25 @@ AUR 上很多包在无代理环境下很难下载，所以建议先把网络环�
 
 > `paru` 也是 AUR 助手，但部分场景下兼容性不如 `yay`。建议固定使用一个助手，不要混用。
 
-```
+```bash
   sudo pacman -S clash-verge-rev yay 
 ```
 
 #### 安装微软字体
 
-```
+```bash
 yay -S ttf-ms-win11-auto-zh_cn
 ```
 
 #### 本地化设置
 
-```
+```bash
 sudo vim /etc/locale.gen 
 ```
 
 左斜杠键搜索，取消zh\_CN.UTF-8的注释
 
-```
+```bash
 sudo locale-gen
 ```
 
@@ -508,7 +508,7 @@ sudo locale-gen
 
 如果 Flatpak 下载慢或加载异常，可以切换国内镜像源。
 
-```
+```bash
 sudo flatpak remote-modify flathub --url=https://mirror.sjtu.edu.cn/flathub
 ```
 
@@ -516,7 +516,7 @@ sudo flatpak remote-modify flathub --url=https://mirror.sjtu.edu.cn/flathub
 
 已知问题：在某些应用里面会吞字，或者某个按键没能被输入法获取直接变成英文字母输入。
 
-```
+```bash
 sudo pacman -S fcitx5-im # 输入法基础包组
 sudo pacman -S fcitx5-chinese-addons # 官方中文输入引擎
 sudo pacman -S fcitx5-mozc # 日文输入引擎
@@ -530,11 +530,11 @@ sudo pacman -S fcitx5-pinyin-moegirl # 萌娘百科词库。二刺猿必备（ar
 
 - 编辑环境变量
 
-```
+```bash
 sudo vim /etc/environment
 ```
 
-```
+```ini
 XIM=fcitx # 解决 WeChat 可能用不了输入法的问题
 GTK_IM_MODULE=fcitx
 QT_IM_MODULE=fcitx
@@ -546,19 +546,19 @@ XDG_CURRENT_DESKTOP=GNOME #解决某些软件里面输入法吞字的问题
 
 1. 删除包
 
-```
+```bash
    sudo pacman -Rns fcitx5-im fcitx5-mozc fcitx5-rime rime-ice-pinyin-git
 ```
 
 2. 删除残留文件
 
-```
+```bash
    sudo rm -rfv ~/.config/fcitx5 ~/.local/fcitx5
 ```
 
 3. 清理环境变量
 
-```
+```bash
    sudo vim /etc/environment
 ```
 
@@ -572,11 +572,11 @@ XDG_CURRENT_DESKTOP=GNOME #解决某些软件里面输入法吞字的问题
 
 - pacman
 
-```
+```bash
   sudo pacman -S --needed mission-center gnome-text-editor gnome-disk-utility gnome-font-viewer loupe snapshot baobab celluloid fragments file-roller foliate chromium gst-plugin-pipewire gst-plugins-good pacman-contrib decibels papers
 ```
 
-```
+```text
   mission-center 类似 Windows 11 的任务管理器，强烈推荐
   gnome-text-editor GNOME 标配记事本
   gnome-disk-utility 磁盘管理工具，可以调节分区大小和格式化分区等等
@@ -600,7 +600,7 @@ XDG_CURRENT_DESKTOP=GNOME #解决某些软件里面输入法吞字的问题
 yay -S linuxqq-appimage wechat-appimage wps-office-cn wps-office-mui-zh-cn obsidian-appimage albert
 ```
 
-```
+```text
   linuxqq Linux 版 QQ
   wechat-appimage 是 AppImage 版微信
   wps-office-cn 是 WPS
@@ -615,11 +615,11 @@ yay -S linuxqq-appimage wechat-appimage wps-office-cn wps-office-mui-zh-cn obsid
 
 - Flatpak 这一组都是比较实用的小工具，可以在商店搜，也可以直接命令安装。
 
-```
+```bash
   flatpak install flathub be.alexandervanhee.gradia io.github.Predidit.Kazumi io.gitlab.theevilskeleton.Upscaler com.github.unrud.VideoDownloader io.github.ilya_zlobintsev.LACT com.geeks3d.furmark io.github.flattool.Warehouse com.github.tchx84.Flatseal com.dec05eba.gpu_screen_recorder
 ```
 
-```
+```text
   gradia 用于截图编辑
   kazumi 用于追番
   upscaler 用于图片超分
@@ -634,7 +634,7 @@ yay -S linuxqq-appimage wechat-appimage wps-office-cn wps-office-mui-zh-cn obsid
 
 - 导航
 
-```
+```text
 super+shift+数字键 #将窗口移到工作区
 super+shift+A/D #将窗口左右移动工作区
 super+shift+Q/E #移动到左/右工作区
@@ -645,19 +645,19 @@ alt+` #在应用程序的窗口之间切换窗口
 
 - 截图
 
-```
+```text
 ctrl+alt+A #交互式截图
 ```
 
 - 无障碍
 
-```
+```text
 屏幕阅读 禁用
 ```
 
 - 窗口
 
-```
+```text
 super+Q #关闭窗口
 super+F #切换最大化
 super+alt+F #切换全屏
@@ -665,14 +665,14 @@ super+alt+F #切换全屏
 
 - 系统
 
-```
+```text
 ctrl+super+S #打开快速设置菜单
 super+G #显示全部应用
 ```
 
 - 自定义快捷键<快捷键> <命令>
 
-```
+```text
 super+B   chromium
 super+T   ghostty
 super+`    missioncenter
@@ -686,7 +686,7 @@ ctrl+alt+S gnome-control-center
 
 - 从商店安装蓝色的扩展管理器
 
-```
+```bash
 flatpak install flathub com.mattjakeman.ExtensionManager
 ```
 
@@ -710,7 +710,7 @@ flatpak install flathub com.mattjakeman.ExtensionManager
 
 - Arch Linux Updates Indicator 在面板上显示一个和arch更新相关的图标。要安装pacman-contrib。设置取消始终显示，高级设置里命令改成
 
-```
+```bash
   ghostty -e sudo pacman -Syu
 ```
 
@@ -724,29 +724,29 @@ flatpak install flathub com.mattjakeman.ExtensionManager
 
 - 添加 hook
 
-```
+```bash
 sudo vim /etc/mkinitcpio.conf
 ```
 
-```
+```text
 在 `HOOKS()` 里添加 `resume`，注意要放在 `udev` 后面。
 ```
 
 - 重新生成initramfs
 
-```
+```bash
 sudo mkinitcpio -P
 ```
 
 - reboot
 
-```
+```bash
 reboot
 ```
 
 - 使用命令进行睡眠
 
-```
+```bash
 systemctl hibernate
 ```
 
@@ -758,31 +758,31 @@ systemctl hibernate
 
 - 如果用的是ghostty
 
-```
+```bash
 sudo pacman -S nautilus-python
 ```
 
 - 其他终端仿真器
 
-```
+```bash
 yay -S nautilus-open-any-terminal 
 ```
 
-```
+```bash
 sudo glib-compile-schemas /usr/share/glib-2.0/schemas 
 ```
 
-```
+```bash
 sudo pacman -S dconf-editor
 ```
 
-```
+```text
 修改配置，路径为/com/github/stunkymonkey/nautilus-open-any-terminal
 ```
 
 重载nautilus
 
-```
+```bash
 nautilus -q 
 ```
 
@@ -790,11 +790,11 @@ nautilus -q
 
 性能模式有三个档位：`performance`（性能）、`balanced`（平衡）、`power-saver`（省电）。日常一般用平衡档就够了。
 
-```
+```bash
 sudo pacman -S power-profiles-daemon
 ```
 
-```
+```bash
 sudo systemctl enable --now power-profiles-daemon 
 ```
 
@@ -808,7 +808,7 @@ power profile indicator：在面板显示当前模式
 
 安装优化软件进行调整：
 
-```
+```bash
 sudo pacman -S gnome-tweaks
 ```
 
@@ -818,7 +818,7 @@ sudo pacman -S gnome-tweaks
 
 更推荐使用 switcheroo-control 进行管理
 
-```
+```bash
 sudo pacman -S --needed switcheroo-control
 sudo systemctl enable --now switcheroo-control
 ```
@@ -829,7 +829,7 @@ sudo systemctl enable --now switcheroo-control
 
 ASUS 电脑可安装 supergfxctl 与对应扩展：
 
-```
+```bash
 yay -S supergfxctl
 ```
 
@@ -839,11 +839,11 @@ yay -S supergfxctl
 
 **快照相当于恢复点，每次试验什么之前最好都创建一下快照**
 
-```
+```bash
 sudo pacman -S snapper snap-pac btrfs-assistant 
 ```
 
-```
+```text
 snapper 是创建快照的主要程序
 snap-pac 是利用钩子在进行一些pacman命令的时候自动创建快照
 btrfs-assistant 是图形化管理btrfs和快照的软件
@@ -851,15 +851,15 @@ btrfs-assistant 是图形化管理btrfs和快照的软件
 
 - 自动生成快照启动项
 
-```
+```bash
 sudo pacman -S grub-btrfs inotify-tools
 ```
 
-```
+```bash
 reboot
 ```
 
-```
+```bash
 sudo systemctl enable --now grub-btrfsd
 ```
 
@@ -883,32 +883,32 @@ sudo systemctl enable --now grub-btrfsd
 
 我们安装 zsh 替代 bash，并加几个实用插件。
 
-```
+```bash
 sudo pacman -S zsh zsh-syntax-highlighting # zsh 与语法高亮插件
 sudo pacman -S thefuck # 命令纠错工具，输错后执行 fuck 可获取建议命令
 ```
 
 安装 starship 美化 zsh：
 
-```
+```bash
 sudo pacman -S starship
 ```
 
 更改账户的默认 Shell：
 
-```
+```bash
 chsh -s /usr/bin/zsh # 修改当前账户的默认 Shell
 ```
 
 关闭终端后重新打开，确认已经进入 zsh。然后创建并编辑 `.zshrc`：
 
-```
+```bash
 vim ~/.zshrc
 ```
 
 输入下面的内容：
 
-```
+```zsh
 HISTSIZE=10000
 SAVEHIST=10000
 HISTFILE=.zsh_history
@@ -944,7 +944,7 @@ source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zs
 
 由于网易云音乐的 Linux 官方客户端长期缺乏维护，这里使用第三方播放器 `netease-cloud-music-gtk4`。它是用 Rust 构建的轻量第三方网易云播放器，除了不能添加/编辑歌单以外，使用体验很好。
 
-```
+```bash
 # archlinuxcn repo
 sudo pacman -Syu --needed netease-cloud-music-gtk4
 # AUR
@@ -961,7 +961,7 @@ yay -S netease-cloud-music-gtk4
 
 现在 Steam 安装很简单，开启 32 位源后直接用 pacman 安装即可：
 
-```
+```bash
 sudo pacman -S steam
 ```
 

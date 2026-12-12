@@ -76,7 +76,7 @@ tty 就是 Linux 里的「纯文字界面」—— 屏幕只有黑底白字，�
 
 用 `ls -l` 命令查看文件时，会看到类似这样的信息：
 
-```
+```text
 -rwxr-xr-- 1 user group 114514 Sep 11 07:21 file.txt
 ```
 
@@ -127,7 +127,7 @@ Linux 中每一个操作必须由某个用户发起，就像公寓里面每件�
 
 在相对路径中，我们使用 `.` 来表示工作目录，即“当前所处的位置”；使用 `..` 来表示上一级目录。用这种方法我们就可以在较深的目录中使用简短的路径。同时相对路径开头的 `./` （Windows 中为 `.\`）往往可以省略不写。例如我的工作目录为 `/home/Cecelia/Documents` 时，想要分别访问 `Cecelia` 目录下的 `Music` 文件夹和 `Documents` 目录下的 `Lolita.txt` 时，我们可以用下面路径查找：
 
-```
+```text
 # Music 文件夹
 /home/Cecelia/Music # 绝对路径
 ../Music # 相对路径
@@ -501,7 +501,7 @@ Ventoy 的具体使用方法参考 [官网教程](https://www.ventoy.net/cn/doc_
 
 接下来我们安装一些常用软件，首先需要以 root 身份登录来安装 sudo。
 
-```
+```bash
 su - # 登录 root 用户
 
 # 这里输入密码时同样不会有任何显示，输入完直接回车即可。
@@ -515,7 +515,7 @@ usermod -aG sudo syy
 
 接下来重新登录普通用户，安装其他软件。
 
-```
+```bash
 # 登录用户
 su syy # 这里 syy 替换为你的用户名
 ```
@@ -524,7 +524,7 @@ su syy # 这里 syy 替换为你的用户名
 
 首先我们要修改 apt 的镜像源，使用网络镜像源而非安装镜像中的软件源。
 
-```
+```bash
 sudo nano /etc/apt/sources.list
 ```
 
@@ -534,19 +534,19 @@ sudo nano /etc/apt/sources.list
 
 然后更新软件源。
 
-```
+```bash
 sudo apt update
 ```
 
 安装中文字体和控制台配置工具，让 tty 能够显示中文。
 
-```
+```bash
 sudo apt install fonts-wqy-zenhei zhcon
 ```
 
 配置系统 Locale 为 UTF-8。
 
-```
+```bash
 sudo dpkg-reconfigure locales
 ```
 
@@ -560,7 +560,7 @@ sudo dpkg-reconfigure locales
 
 接下来启动 `zhcon`。
 
-```
+```bash
 zhcon --utf8
 ```
 
@@ -568,7 +568,7 @@ zhcon --utf8
 
 安装 curl、wget 和 git 用于从网络下载文件。
 
-```
+```bash
 sudo apt install curl wget git
 ```
 
@@ -590,7 +590,7 @@ sudo apt install curl wget git
 
 在小主机中输入下面的命令安装 NapCat ：
 
-```
+```bash
 curl -o \
 napcat.sh \
 https://nclatest.znin.net/NapNeko/NapCat-Installer/main/script/install.sh \
@@ -642,7 +642,7 @@ https://nclatest.znin.net/NapNeko/NapCat-Installer/main/script/install.sh \
 
 首先我们在家目录下创建一个文件夹用于存放海豹。
 
-```
+```bash
 cd ~
 mkdir sealdice
 cd sealdice
@@ -654,13 +654,13 @@ cd sealdice
 
 在终端输入复制的地址，用 `wget` 下载文件。
 
-```
+```bash
 wget https://d1.sealdice.com/sealdice-core_1.5.1_linux_amd64.tar.gz
 ```
 
 使用 `tar` 解压文件。
 
-```
+```bash
 tar -xzf ./sealdice-core_1.5.1_linux_amd64.tar.gz
 ls
 ```
@@ -669,7 +669,7 @@ ls
 
 使用 `chmod` 为海豹添加可执行权限
 
-```
+```bash
 chmod +x ./sealdice-core
 ```
 
@@ -679,7 +679,7 @@ chmod +x ./sealdice-core
 
 接下来我们为海豹添加自启动服务。
 
-```
+```bash
 sudo ./sealdice-core -i
 ```
 
@@ -715,7 +715,7 @@ sudo ./sealdice-core -i
 
 顺便再回答一下「Linux 上如何解压 `zip` 格式文件」的问题。我们需要安装一个 `unzip` 软件来解压。
 
-```
+```bash
 sudo apt update
 sudo apt install unzip
 ```
@@ -772,7 +772,7 @@ uv 是一个 Python 包管理工具，同时具备 Python 版本管理、包管�
 
 首先我们需要安装 uv。使用 uv 官方提供的安装脚本安装 uv。
 
-```
+```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
 source ~/.local/bin/env
 ```
@@ -785,13 +785,13 @@ source ~/.local/bin/env
 
 > 由于 Python 的一些问题，有时候使用最新版本的 Python 反而容易产生一些问题，如果你没有排查错误的能力，这里使用旧版本即可。
 
-```
+```bash
 uv python install 3.12
 ```
 
 然后我们下载 MaiBot 的代码到本地。
 
-```
+```bash
 cd ~
 mkdir ./maimai
 cd ./maimai
@@ -803,7 +803,7 @@ git clone https://github.com/MaiM-with-u/MaiBot-Napcat-Adapter.git
 
 首先为 MaiBot 核心创建虚拟环境并安装依赖。
 
-```
+```bash
 uv venv --python 3.12
 cd MaiBot
 uv pip install -r requirements.txt -i https://mirrors.aliyun.com/pypi/simple --upgrade
@@ -817,7 +817,7 @@ cp template/template.env .env
 
 接下来为 NapCat 适配器创建虚拟环境并安装依赖，同时启用配置文件。
 
-```
+```bash
 cd ../MaiBot-Napcat-Adapter
 uv pip install -i https://mirrors.aliyun.com/pypi/simple -r requirements.txt --upgrade
 # 复制并重命名文件
@@ -826,7 +826,7 @@ cp template/template_config.toml config.toml
 
 最终文件结构应该如图：
 
-```
+```text
 maimai
 ├── .venv # 虚拟环境
 ├── MaiBot # MaiBot 核心
@@ -856,7 +856,7 @@ maimai
 
 使用本脚本前请先安装一些依赖：
 
-```
+```bash
 sudo apt update
 sudo apt install tmux
 ```
@@ -865,7 +865,7 @@ sudo apt install tmux
 
 `maibot.sh`：
 
-```
+```bash
 #!/bin/bash
 
 # 定义会话名称
@@ -898,7 +898,7 @@ tmux attach -t "$SESSION_NAME"
 
 `adapter.sh`：
 
-```
+```bash
 #!/bin/bash
 
 # 定义会话名称

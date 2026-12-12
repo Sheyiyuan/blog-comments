@@ -48,7 +48,7 @@ cd ~
 #### 禁用 root 用户的 SSH
 
 然后我们禁用 root 用户的 SSH。
-```
+```bash
 sudo vim /etc/ssh/sshd_config
 ```
 

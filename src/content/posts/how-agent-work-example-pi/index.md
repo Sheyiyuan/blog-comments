@@ -48,7 +48,7 @@ console.log(response.choices[0].message.content);
 
 pi 是一个 Agent 框架（Agent Harness），用 TypeScript 写的，monorepo 结构：
 
-```
+```text
 pi/
 ├── packages/
 │   ├── ai/            # LLM API 抽象层
@@ -101,7 +101,7 @@ pi/
 
 从用户输入到最终输出，数据是怎么流的：
 
-```
+```text
 用户输入 "帮我写个web服务器"
   │
   ▼
@@ -140,7 +140,7 @@ ReAct 是 Agent 最基础的思想框架。它来自一篇论文（Yao et al., 2
 
 这个模式对应到 pi 的 `agent-loop.ts` 里就是：
 
-```
+```text
 LLM 思考 → 产生文字 + toolCall（行动）
   ↓
 执行工具 → 拿到结果（观察）
@@ -154,7 +154,7 @@ LLM 思考 → 产生文字 + toolCall（行动）
 
 CoT 是一种提示技巧——让 LLM 把推理过程一步步写出来，而不是直接给答案。
 
-```
+```text
 直接问：17 × 24 = ？
 回答：408
 
@@ -174,7 +174,7 @@ CoT 是一种提示技巧——让 LLM 把推理过程一步步写出来，而�
 
 MCP 是 Anthropic 提出的一种开放协议，用来标准化"LLM 怎么跟外部工具/数据源交互"。
 
-```
+```text
 没有 MCP 的时候：
   每个 Agent 框架自己定义工具怎么注册、怎么调用、
   参数怎么描述、结果怎么返回。百花齐放，互不兼容。
@@ -215,7 +215,7 @@ Skill 是 pi 里的一段可复用的工作流知识，告诉 Agent 怎么完成
 
 ### 四个概念的关系图谱
 
-```
+```text
                      ReAct（设计模式）
                     /        \
                    /          \
@@ -481,7 +481,7 @@ type AgentEvent =
 
 事件层次：
 
-```
+```text
 agent_start
   └── turn_start
        ├── message_start      （assistant 回复开始）
@@ -502,7 +502,7 @@ agent_end
 
 实际上，Agent 的生命周期是嵌套的：
 
-```
+```text
 Agent 实例的整个生命周期
 ├── prompt("写个服务器")        ← Run 1
 │   ├── agent_start
@@ -569,7 +569,7 @@ function agentLoop(
 
 ### 两层循环结构
 
-```
+```text
 while true（外层：follow-up 消息检查）
 │
 └── while hasMoreToolCalls OR pendingMessages.length > 0（内层：Turn 迭代）
@@ -592,7 +592,7 @@ while true（外层：follow-up 消息检查）
 
 **内层循环**（`while hasMoreToolCalls`）：处理同一个 prompt 里的多次工具调用迭代。
 
-```
+```text
 用户：部署这个项目
   Turn 1：LLM → "先看看 package.json" → read_file
   Turn 2：LLM → "跑 npm install" → execute_command
@@ -608,7 +608,7 @@ while true（外层：follow-up 消息检查）
 
 `pendingMessages` 是一个**通用管道**，steer 和 followUp 在不同时机往里倒。
 
-```
+```text
 外层循环开头
 pendingMessages = getSteeringMessages()      → 装的是 steer
 
@@ -663,7 +663,7 @@ async function streamAssistantResponse(
 
 调用流程：
 
-```
+```text
 context.messages
   │
   ▼
@@ -746,7 +746,7 @@ const results = await Promise.all(finalizedCalls);
 
 ### 执行一个工具的完整生命周期
 
-```
+```text
 prepareToolCall()
 ├── validateToolArguments()    → 参数校验（TypeBox schema）
 ├── beforeToolCall 钩子        → 拦截机会
@@ -776,7 +776,7 @@ hasMoreToolCalls = !executedToolBatch.terminate;
 
 ### 场景演示
 
-```
+```text
 时间 →
 Run（一次 prompt）
 │
@@ -831,7 +831,7 @@ agent.prompt("再来一个");
 
 **触发时机：**
 
-```
+```text
 时间 →
 Run（一次 prompt）
 ├── Turn 1（有 tool call）
@@ -865,7 +865,7 @@ Run（一次 prompt）
 
 `agent-loop.ts` 里的 `runLoop()` 是一个纯函数——传入 context，传出事件，不持有任何状态。`agent.ts` 的 `Agent` 类把它包装成有状态的对象：
 
-```
+```text
 runLoop（纯函数）              Agent（状态封装）
 ─────────────────          ─────────────────────
 不持有状态                   持有 state（messages、tools）
@@ -978,7 +978,7 @@ private createLoopConfig(options): AgentLoopConfig {
 
 ## 完整的一次 prompt() 调用链
 
-```
+```text
 agent.prompt("写个服务器")
   │
   ├── 检查 activeRun → 有？报错
@@ -1094,7 +1094,7 @@ Agent 对话越来越长，LLM 的上下文窗口是有限的（比如 200k toke
 
 不是截断，而是总结——把早期对话用 LLM 总结成一段摘要，用摘要替换掉原始消息。
 
-```
+```text
 压缩前：
  [消息 1]  用户：帮我写个服务器
  [消息 2]  Assistant：看看目录
@@ -1132,7 +1132,7 @@ function shouldCompact(contextTokens, contextWindow, settings): boolean {
 
 pi 用结构化模板让 LLM 做总结：
 
-```
+```text
 ## Goal
 [用户想做什么？]
 
@@ -1225,7 +1225,7 @@ AgentSession 在 AgentHarness 的基础上加了：扩展命令（`/create`、`/
 
 ## 完整调用链
 
-```
+```text
 用户输入 "帮我写个 RPC 服务"
   │
   ▼
@@ -1277,7 +1277,7 @@ agent-loop.ts（runLoop）
 
 本文从头到尾拆解了一个生产级 Agent 是怎么从"纯 API 调用"一层一层叠加出来的。这个进化路径可以浓缩为一张表：
 
-```
+```text
 第 0 步：纯 API 调用          一问一答，只说话不做事
 第 1 步：+ Tool Calling       能调用函数，但一次只能一步
 第 2 步：+ ReAct 循环         自动迭代，多次工具调用，LLM 自己决定下一步
