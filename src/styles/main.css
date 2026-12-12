@@ -73,30 +73,50 @@
         @apply opacity-0 pointer-events-none
     }
 
+    /*
+     * One look for every native scroll container, matching the page scrollbar
+     * (OverlayScrollbars): a slim rounded handle on a transparent track, colored
+     * by --scrollbar-bg (already light/dark aware). Add .scroll-soft to opt in.
+     * The standard properties cover Firefox and Chromium 121+; the -webkit-
+     * rules cover Safari and older Chromium (and add hover/active shades).
+     */
+    .scroll-soft,
+    .toc-scroll,
+    .tab-header {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar-bg) transparent;
+    }
+    .scroll-soft::-webkit-scrollbar,
+    .toc-scroll::-webkit-scrollbar,
+    .tab-header::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+    .scroll-soft::-webkit-scrollbar-track,
+    .toc-scroll::-webkit-scrollbar-track,
+    .tab-header::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .scroll-soft::-webkit-scrollbar-thumb,
+    .toc-scroll::-webkit-scrollbar-thumb,
+    .tab-header::-webkit-scrollbar-thumb {
+        background-color: var(--scrollbar-bg);
+        background-clip: content-box;
+        border: 3px solid transparent;
+        border-radius: 9999px;
+    }
+    .scroll-soft::-webkit-scrollbar-thumb:hover,
+    .toc-scroll::-webkit-scrollbar-thumb:hover,
+    .tab-header::-webkit-scrollbar-thumb:hover {
+        background-color: var(--scrollbar-bg-hover);
+    }
+    .scroll-soft::-webkit-scrollbar-thumb:active,
+    .toc-scroll::-webkit-scrollbar-thumb:active,
+    .tab-header::-webkit-scrollbar-thumb:active {
+        background-color: var(--scrollbar-bg-active);
+    }
     .toc-scroll {
         scrollbar-gutter: stable;
-        scrollbar-width: auto;
-        scrollbar-color: var(--scrollbar-bg-light) transparent;
-    }
-    .dark .toc-scroll {
-        scrollbar-color: var(--scrollbar-bg-dark) transparent;
-    }
-    .toc-scroll::-webkit-scrollbar {
-        width: 12px;
-    }
-    .toc-scroll::-webkit-scrollbar-track {
-        background: color-mix(in oklch, var(--scrollbar-bg-light) 28%, transparent);
-        border-radius: 999px;
-    }
-    .toc-scroll::-webkit-scrollbar-thumb {
-        background: var(--scrollbar-bg-light);
-        border-radius: 999px;
-    }
-    .dark .toc-scroll::-webkit-scrollbar-track {
-        background: color-mix(in oklch, var(--scrollbar-bg-dark) 28%, transparent);
-    }
-    .dark .toc-scroll::-webkit-scrollbar-thumb {
-        background: var(--scrollbar-bg-dark);
     }
 
     .text-90 {
@@ -339,3 +359,4 @@ mark.search-locate-mark-active {
 .search-locate-btn:active {
     background-color: var(--btn-plain-bg-active);
 }
+

@@ -723,7 +723,7 @@ onMount(() => {
 </button>
 
 <!-- search panel -->
-<div id="search-panel" class="float-panel float-panel-closed search-panel absolute md:w-[34rem]
+<div id="search-panel" class="float-panel float-panel-closed search-panel scroll-soft absolute md:w-[34rem]
 top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2.5">
 
     <!-- search bar inside panel for phone/tablet -->
@@ -970,9 +970,6 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2.5">
   .search-panel {
     max-height: calc(100vh - 100px);
     overflow-y: auto;
-    scrollbar-width: thin; /* Firefox */
-    scrollbar-color: color-mix(in oklab, var(--primary) 45%, transparent)
-      color-mix(in oklab, var(--card-bg) 70%, transparent); /* Firefox */
   }
 
   .search-scope-btn {
@@ -1026,25 +1023,5 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2.5">
 
   .search-sub-row.search-option-active {
     border-left-color: var(--primary);
-  }
-
-  /* WebKit */
-  .search-panel::-webkit-scrollbar {
-    width: 10px;
-  }
-
-  .search-panel::-webkit-scrollbar-track {
-    background: color-mix(in oklab, var(--card-bg) 70%, transparent);
-    border-radius: 999px;
-  }
-
-  .search-panel::-webkit-scrollbar-thumb {
-    background: color-mix(in oklab, var(--primary) 45%, transparent);
-    border-radius: 999px;
-    border: 2px solid color-mix(in oklab, var(--card-bg) 70%, transparent);
-  }
-
-  .search-panel::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in oklab, var(--primary) 60%, transparent);
   }
 </style>
