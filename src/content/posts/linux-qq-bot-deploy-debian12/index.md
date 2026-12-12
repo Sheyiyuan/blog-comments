@@ -1,5 +1,6 @@
 ---
 title: "Linux QQ Bot 部署从入门到入土——以 Debian 12 为例"
+description: "以 Debian 12 为例，从零部署 QQ Bot 的流程记录（注意：文中 NapCat 相关内容已失效）。"
 published: 2025-10-18
 category: "技术分享"
 tags:

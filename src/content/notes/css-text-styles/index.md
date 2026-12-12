@@ -1,7 +1,7 @@
 ---
 title: "CSS 文本样式"
 published: 2025-05-15
-description: ""
+description: "总结 CSS 文本样式属性：字体、颜色、粗细、装饰线、对齐、行高与间距等常用写法。"
 firstLineIndent: "0em"
 tags: 
     - "CSS"
@@ -9,7 +9,6 @@ tags:
 category: "前端学习笔记"
 draft: false
 pin: 0
-lang: ""
 comments: true
 sponsor: true
 ---

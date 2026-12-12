@@ -8,7 +8,6 @@ tags: ["AI", "求职", "简历", "校招", "实习"]
 category: "学习经验分享"
 draft: false
 pin: 0
-lang: ""
 comments: true
 sponsor: true
 ---

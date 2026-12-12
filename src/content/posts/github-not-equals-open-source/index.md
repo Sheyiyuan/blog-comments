@@ -8,7 +8,6 @@ tags: ["开源", "GitHub", "License", "科普"]
 category: "技术分享"
 draft: false
 pin: 0
-lang: ""
 comments: true
 sponsor: true
 ---

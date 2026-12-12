@@ -1,5 +1,6 @@
 ---
 title: "Arch Linux 中的 Conda"
+description: "为什么不要在 Arch Linux 的 base 环境里直接用 conda？讲清依赖冲突与污染，并给出 miniconda 的安全安装与使用方式。"
 
 published: 2025-09-30
 category: "技术分享"

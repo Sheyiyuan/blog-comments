@@ -1,7 +1,7 @@
 ---
 title: "Rocky Linux 服务器开荒记"
 published: 2025-10-20 09:57
-description: ""
+description: "新服务器上手 Rocky Linux 的开荒记录：SSH 安全设置、防火墙、Docker 等基础环境配置。"
 image: "image/rocky-linux.png"
 firstLineIndent: "0em"
 tags: 
@@ -18,7 +18,6 @@ tags:
 category: "技术分享"
 draft: false
 pin: 0
-lang: ""
 comments: true
 sponsor: true
 ---

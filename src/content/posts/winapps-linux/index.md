@@ -1,5 +1,6 @@
 ---
 title: "WinApps——Linux 日用的最后一块拼图"
+description: "用 WinApps 在 Linux 上无缝运行 Office、Photoshop 等 Windows 软件：基于 KVM 虚拟机与 RDP 的配置教程。"
 
 published: 2025-10-07
 category: "技术分享"

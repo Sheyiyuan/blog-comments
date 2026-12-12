@@ -12,7 +12,6 @@ tags:
 category: "前端开发"
 draft: false
 pin: 0
-lang: ""
 comments: true
 sponsor: false
 ---

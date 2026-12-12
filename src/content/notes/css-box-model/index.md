@@ -1,7 +1,7 @@
 ---
 title: "CSS 盒模型"
 published: 2025-05-23 10:48
-description: ""
+description: "梳理 CSS 盒模型：区块盒子与行内盒子的区别，以及 content、padding、border、margin 的组成与计算。"
 image: ""
 firstLineIndent: "0em"
 tags: 
@@ -10,7 +10,6 @@ tags:
 category: "前端学习笔记"
 draft: false
 pin: 0
-lang: ""
 comments: true
 sponsor: true
 ---

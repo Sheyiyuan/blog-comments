@@ -8,7 +8,6 @@ tags: ["开源", "商业", "科普", "License"]
 category: "技术分享"
 draft: false
 pin: 0
-lang: ""
 comments: true
 sponsor: true
 ---

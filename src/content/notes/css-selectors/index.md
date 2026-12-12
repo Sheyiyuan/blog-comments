@@ -1,7 +1,7 @@
 ---
 title: "CSS 选择器"
 published: 2025-05-14
-description: ""
+description: "整理 CSS 常用选择器的写法、分类与优先级（权重）规则，附示例。"
 firstLineIndent: "0em"
 tags: 
     - "CSS"
@@ -9,7 +9,6 @@ tags:
 category: "前端学习笔记"
 draft: false
 pin: 0
-lang: ""
 comments: true
 sponsor: true
 ---

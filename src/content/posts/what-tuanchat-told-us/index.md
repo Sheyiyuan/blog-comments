@@ -8,7 +8,6 @@ tags: ["产品", "AI 开发", "设计", "Vibe Coding", "tuanchat", "团剧共创
 category: "杂谈"
 draft: false
 pin: 0
-lang: ""
 comments: true
 sponsor: true
 ---

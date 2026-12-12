@@ -14,7 +14,6 @@ tags:
 category: "学习经验分享"
 draft: true
 pin: 0
-lang: ""
 comments: true
 sponsor: true
 ---

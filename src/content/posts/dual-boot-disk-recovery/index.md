@@ -1,7 +1,7 @@
 ---
 title: "Debian 安装后 Windows 磁盘「消失」？从绝望到找回的全过程复盘"
 published: 2026-02-13 18:41
-description: ""
+description: "装完 Debian 后 Windows 磁盘突然「消失」，从排查到找回数据的完整复盘，以及双系统安装的避坑建议。"
 image: "images/Your-Device-Ran-into-a-Problem.jpg"
 firstLineIndent: "0em"
 tags: 
@@ -20,7 +20,6 @@ tags:
 category: "技术分享"
 draft: false
 pin: 0
-lang: ""
 comments: true
 sponsor: true
 ---
