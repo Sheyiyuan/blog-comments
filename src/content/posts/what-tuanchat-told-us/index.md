@@ -4,7 +4,7 @@ published: 2026-10-27 10:16
 description: "我 2025 年在团剧共创里做骰娘和跑团功能。这篇按时间写它怎么接近能用，聊天室又怎么为了 WebGal 被重做。"
 image: "image/index/1793083990445.jpg"
 firstLineIndent: "0em"
-tags: ["产品","AI 开发","设计","vibe coding","tuanchat","团剧共创","WebGal","跑团","跑团平台","骰娘","杂谈","成长","幻觉"]
+tags: ["产品", "AI 开发", "设计", "Vibe Coding", "tuanchat", "团剧共创", "WebGal", "跑团", "跑团平台", "骰娘", "杂谈", "成长", "幻觉"]
 category: "杂谈"
 draft: false
 pin: 0

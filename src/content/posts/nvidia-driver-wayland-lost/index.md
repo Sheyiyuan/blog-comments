@@ -9,14 +9,12 @@ tags:
     - Debian
     - Linux
     - NVIDIA
-    - Fucking NVIDIA
     - Wayland
     - GDM
     - Xorg
-    - 显卡驱动
-    - 显示器
-    - 多显示器
-    - 故障排查
+    - "显卡驱动"
+    - "显示器"
+    - "故障排查"
 category: "技术分享"
 draft: false
 pin: 0

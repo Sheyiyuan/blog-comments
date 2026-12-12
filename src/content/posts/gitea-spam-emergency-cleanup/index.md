@@ -7,14 +7,14 @@ firstLineIndent: "0em"
 tags: 
   - Gitea
   - DevOps
-  - 安全
-  - 安全应急
-  - 运维
-  - 事故复盘
+  - "安全"
+  - "应急响应"
+  - "运维"
+  - "事故复盘"
   - Spam
-  - 账号治理
-  - 数据清理
-  - CLI
+  - "账号治理"
+  - "数据清理"
+  - "命令行"
 category: "技术分享"
 draft: false
 pin: 0

@@ -4,7 +4,7 @@ title: "Arch Linux 脚本安装与 GNOME 桌面环境配置指南"
 published: 2025-09-30
 category: "技术分享"
 tags: 
-  - "arch-linux"
+  - "Arch Linux"
   - "Linux"
   - "安装"
   - "操作系统"

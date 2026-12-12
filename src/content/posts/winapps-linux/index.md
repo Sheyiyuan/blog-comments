@@ -4,7 +4,7 @@ title: "WinApps——Linux日用的最后一块拼图"
 published: 2025-10-07
 category: "技术分享"
 tags: 
-  - "arch-linux"
+  - "Arch Linux"
   - "KVM"
   - "Linux"
   - "Photoshop"
@@ -12,7 +12,7 @@ tags:
   - "RDP"
   - "WinApps"
   - "Windows"
-  - "Windows11"
+  - "Windows 11"
   - "安装"
   - "操作系统"
   - "配置"

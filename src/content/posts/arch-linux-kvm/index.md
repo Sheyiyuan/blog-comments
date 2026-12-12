@@ -4,7 +4,7 @@ title: "Arch Linux中的虚拟机"
 published: 2025-10-01
 category: "技术分享"
 tags: 
-  - "arch-linux"
+  - "Arch Linux"
   - "KVM"
   - "Linux"
   - "QEMU"

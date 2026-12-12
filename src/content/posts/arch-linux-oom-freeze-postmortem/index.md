@@ -18,7 +18,7 @@ tags:
     "systemd",
     "cgroup",
     "故障排查",
-    "AI Agent",
+    "Agent",
   ]
 category: "技术分享"
 draft: false

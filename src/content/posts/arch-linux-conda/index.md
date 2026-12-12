@@ -4,9 +4,8 @@ title: "Arch Linux中的Conda"
 published: 2025-09-30
 category: "技术分享"
 tags: 
-  - "Anaconda"
-  - "arch-linux"
-  - "conda"
+  - "Conda"
+  - "Arch Linux"
   - "Linux"
   - "Python"
   - "配置"
