@@ -457,7 +457,7 @@ function buildEssayFrontmatter({ title, published, tags }) {
 		"---\n" +
 		`published: ${published}\n` +
 		`title: ${JSON.stringify(title)}\n` +
-		`tags: ${JSON.stringify(tags.length > 0 ? tags : ["随笔"])}\n` +
+		`tags: ${JSON.stringify(tags)}\n` +
 		"pin: 0\n" +
 		"comments: true\n" +
 		"draft: true\n" +
@@ -810,9 +810,7 @@ async function main() {
 		/* 标签 */
 		const tagPreset =
 			flags.tags === undefined || flags.tags === true
-				? type === "essays"
-					? "随笔"
-					: ""
+				? ""
 				: String(flags.tags);
 		const tagsRaw = await askInput(rl, "标签，逗号分隔（可留空）", {
 			defaultValue: tagPreset,
