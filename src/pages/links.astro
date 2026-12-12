@@ -1,5 +1,6 @@
 ---
 import Markdown from "@components/misc/Markdown.astro";
+import { Icon } from "astro-icon/components";
 import MarkdownIt from "markdown-it";
 import sanitizeHtml from "sanitize-html";
 import { friendsConfig } from "../config";
@@ -38,6 +39,13 @@ function renderInlineMarkdown(markdown: string): string {
 const siteUrl = Astro.site?.toString() ?? "https://blog.sheyiyuan.com/";
 const siteIcon = `${siteUrl.replace(/\/+$/, "/")}icons/01.png`;
 
+const siteFriendInfoItems = [
+	{ label: "站点名称", value: "社亦园的旅行笔记" },
+	{ label: "站点链接", value: siteUrl },
+	{ label: "站点简介", value: "世界没了我可能会更好，所以我要继续活着" },
+	{ label: "头像/图标", value: siteIcon },
+];
+
 const introHtml = renderInlineMarkdown(
 	"这里收录一些我在路途中遇到的朋友们。\n",
 );
@@ -57,19 +65,13 @@ const contentHtml = renderInlineMarkdown(`
 #### 申请方式
 
 请通过邮件[联系我](mailto:sheyiyuantan90@qq.com)，并附上友链信息。
-
-#### 本站友链信息
-
-- 站点名称：社亦园的旅行笔记
-- 站点链接：${siteUrl}
-- 站点简介：世界没了我可能会更好，所以我要继续活着
-- 头像/图标：${siteIcon}
 `);
 ---
 
 <MainGridLayout title={i18n(I18nKey.friends)} description={i18n(I18nKey.friends)}>
 	<div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
 		<div class="card-base onload-animation z-10 px-9 py-6 relative w-full" style="animation-delay: var(--content-delay);">
+			<span data-pagefind-meta="title" class="sr-only">{i18n(I18nKey.friends)}</span>
 			<div class="flex items-center gap-3.5 mt-2">
 				<img
 					src="/icons/36.webp"
@@ -133,6 +135,29 @@ const contentHtml = renderInlineMarkdown(`
 				/>
 				<Markdown>
 					<div set:html={contentHtml} />
+					<h4>本站友链信息</h4>
+					<ul class="space-y-2">
+						{siteFriendInfoItems.map((item) => (
+							<li>
+								<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 max-w-full">
+									<span>
+										{item.label}：<span class="break-all">{item.value}</span>
+									</span>
+									<button
+										type="button"
+										data-copy-text={item.value}
+										aria-label={`复制${item.label}`}
+										title={`复制${item.label}`}
+										class="not-prose inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium bg-[var(--btn-regular-bg)] hover:bg-[var(--btn-regular-bg-hover)] active:bg-[var(--btn-regular-bg-active)] text-[var(--btn-content)] dark:text-white/80 transition cursor-pointer align-middle"
+									>
+										<Icon name="material-symbols:content-copy-outline-rounded" class="text-[0.9rem] copy-icon-default" />
+										<Icon name="material-symbols:check-rounded" class="text-[0.9rem] copy-icon-done hidden text-[var(--primary)]" />
+										<span class="copy-label">复制</span>
+									</button>
+								</span>
+							</li>
+						))}
+					</ul>
 				</Markdown>
 			</div>
 		</div>

@@ -22,6 +22,7 @@ const scriptUrl = url("/scripts/svg-puppet-mascot.js");
 	<>
 		<svg-puppet
 			id="global-svg-puppet"
+			data-script-url={scriptUrl}
 			position={mascotConfig.position}
 			follow="window"
 			size={String(mascotConfig.size)}
@@ -34,16 +35,40 @@ const scriptUrl = url("/scripts/svg-puppet-mascot.js");
 			snap-bottom={mascotConfig.snapBottom ? "true" : "false"}
 			src={mascotConfig.src || undefined}
 		></svg-puppet>
-		<script is:inline define:vars={{ scriptUrl }}>
+		<script is:inline>
 			(() => {
 				if (window.__svgPuppetMascotScriptLoaded) return;
 				window.__svgPuppetMascotScriptLoaded = true;
 
+				const mascotEl = document.getElementById('global-svg-puppet');
+				const srcUrl = mascotEl?.getAttribute('data-script-url');
+
+				const triggerMascotBlink = () => {
+					const el = document.getElementById('global-svg-puppet');
+					if (!el || el.collapsed || el.isReducedMotionActive?.()) return;
+					const idle = el.idle;
+					if (!idle || typeof idle.blinkElapsed !== 'number') return;
+					if (idle.blinkElapsed >= 0) return;
+					idle.pendingDoubleBlink = false;
+					idle.blinkCountdown = 0;
+					idle.blinkElapsed = 0;
+				};
+
+				const bindSwupBlink = () => {
+					if (window.__svgPuppetSwupBlinkBound || !window.swup?.hooks?.on) return;
+					window.__svgPuppetSwupBlinkBound = true;
+					window.swup.hooks.on('page:view', () => {
+						requestAnimationFrame(triggerMascotBlink);
+					});
+				};
+
+				bindSwupBlink();
+				document.addEventListener('swup:enable', bindSwupBlink);
+
 				const loadMascotScript = () => {
-					if (document.querySelector('script[data-svg-puppet-mascot]')) return;
+					if (!srcUrl || document.querySelector('script[data-svg-puppet-mascot]')) return;
 					const script = document.createElement('script');
-					script.src = scriptUrl;
-					script.charset = 'utf-8';
+					script.src = srcUrl;
 					script.async = true;
 					script.dataset.svgPuppetMascot = 'true';
 					document.body.appendChild(script);
