@@ -22,9 +22,7 @@ const activeTags = new Set(
 	(Astro.props.activeTags ?? []).map((tag) => tag.trim()).filter(Boolean),
 );
 const isEssaySection = contentType === "essays";
-const widgetName = isEssaySection
-	? i18n(I18nKey.essayTags)
-	: i18n(I18nKey.tags);
+const widgetName = i18n(I18nKey.tags);
 
 const tags = await getTagList(contentType);
 const isCollapsed = tags.length >= 20;

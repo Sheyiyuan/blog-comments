@@ -114,6 +114,11 @@ const firstLineIndent = entry.data.firstLineIndent || "0em";
             </div>
 
             <div class="onload-animation">
+                {(entry.data.category || entry.data.tags?.length) && (
+                    <span data-pagefind-body data-pagefind-weight="4" class="sr-only">
+                        {[entry.data.category, ...(entry.data.tags ?? [])].filter(Boolean).join(" ")}
+                    </span>
+                )}
                 <PostMetadata
                         class="mb-5"
                         published={entry.data.published}

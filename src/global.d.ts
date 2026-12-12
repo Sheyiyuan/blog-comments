@@ -9,22 +9,37 @@ declare global {
 		pagefind: {
 			search: (query: string) => Promise<{
 				results: Array<{
+					id?: string;
 					data: () => Promise<SearchResult>;
 				}>;
 			}>;
+			options?: (opts: Record<string, unknown>) => Promise<void>;
 		};
 	}
 }
 
-interface SearchResult {
+export interface SearchSubResult {
+	title: string;
+	url: string;
+	excerpt: string;
+	anchor?: {
+		element: string;
+		id: string;
+		text: string;
+		location: number;
+	};
+}
+
+export interface SearchResult {
 	url: string;
 	meta: {
 		title: string;
+		[key: string]: string;
 	};
 	excerpt: string;
 	content?: string;
 	word_count?: number;
-	filters?: Record<string, unknown>;
+	filters?: Record<string, string[]>;
 	anchors?: Array<{
 		element: string;
 		id: string;
@@ -39,5 +54,5 @@ interface SearchResult {
 	locations?: number[];
 	raw_content?: string;
 	raw_url?: string;
-	sub_results?: SearchResult[];
+	sub_results?: SearchSubResult[];
 }
