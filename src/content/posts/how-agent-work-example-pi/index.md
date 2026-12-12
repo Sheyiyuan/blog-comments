@@ -59,7 +59,7 @@ pi/
 └── tsconfig.json
 ```
 
-### 第一层：`packages/ai` — LLM 抽象层
+### 第一层：`packages/ai`—LLM 抽象层
 
 作用：把不同厂商的 LLM API（OpenAI、Claude、Gemini、DeepSeek…）统一成一套接口。
 
@@ -72,19 +72,19 @@ pi/
 | 文件 | 作用 |
 |------|------|
 | `src/types.ts` | 消息类型定义：`UserMessage`、`AssistantMessage`、`ToolResultMessage`、`Tool`、`Model` |
-| `src/stream.ts` | 核心函数 `streamSimple()` — 统一的流式调用入口 |
+| `src/stream.ts` | 核心函数 `streamSimple()`—统一的流式调用入口 |
 | `src/providers/` | 各家 provider 的实现（OpenAI、Anthropic、Google…） |
 
-### 第二层：`packages/agent` — Agent 运行时（核心）
+### 第二层：`packages/agent`—Agent 运行时（核心）
 
 作用：实现 ReAct 循环。这是本文的重点。
 
-- `packages/agent/src/types.ts` — 核心数据模型：`AgentMessage`、`AgentTool`、`AgentEvent`、`AgentContext`、`AgentLoopConfig`
-- `packages/agent/src/agent-loop.ts` — 纯函数式的循环逻辑，约 740 行
-- `packages/agent/src/agent.ts` — 有状态的高层封装（`Agent` 类），约 557 行
-- `packages/agent/src/harness/` — 高阶封装：AgentHarness 类（Session 持久化、钩子系统、compaction）
+- `packages/agent/src/types.ts`—核心数据模型：`AgentMessage`、`AgentTool`、`AgentEvent`、`AgentContext`、`AgentLoopConfig`
+- `packages/agent/src/agent-loop.ts`—纯函数式的循环逻辑，约 740 行
+- `packages/agent/src/agent.ts`—有状态的高层封装（`Agent` 类），约 557 行
+- `packages/agent/src/harness/`—高阶封装：AgentHarness 类（Session 持久化、钩子系统、compaction）
 
-### 第三层：`packages/coding-agent` — CLI 应用
+### 第三层：`packages/coding-agent`—CLI 应用
 
 作用：用上面两层搭出来的一个完整产品——一个在终端里跑的 coding agent。
 
@@ -93,7 +93,7 @@ pi/
 - 处理 slash 命令（`/model` 切换模型、`/compact` 压缩上下文）
 - 三种运行模式：交互式 TUI、一次性输出（print mode）、RPC 服务
 
-### 第四层：`packages/tui` — 终端 UI 库
+### 第四层：`packages/tui`—终端 UI 库
 
 作用：在终端里渲染 UI，带差异渲染（只更新变化的部分）。
 
@@ -136,7 +136,7 @@ LLM → 返回事件流 → 逐帧往上冒泡 → UI 更新
 
 ReAct 是 Agent 最基础的思想框架。它来自一篇论文（Yao et al., 2023），核心就两句话：
 
-> LLM **思考**（Reason） → 采取**行动**（Act） → 观察**结果**（Observe） → 再思考 → 再行动……
+> LLM **思考**（Reason）→ 采取**行动**（Act）→ 观察**结果**（Observe）→ 再思考 → 再行动……
 
 这个模式对应到 pi 的 `agent-loop.ts` 里就是：
 
@@ -187,9 +187,9 @@ MCP 是 Anthropic 提出的一种开放协议，用来标准化"LLM 怎么跟外
 
 MCP 的核心设计：
 
-- **MCP Server** —— 一个进程，暴露工具（tools）、资源（resources）、提示（prompts）
-- **MCP Client** —— 连接 MCP Server 的 Agent，发现可用工具、调用工具、读取资源
-- **传输层** —— 可以是 stdio（子进程通信）或 HTTP（远程服务）
+- **MCP Server**——一个进程，暴露工具（tools）、资源（resources）、提示（prompts）
+- **MCP Client**——连接 MCP Server 的 Agent，发现可用工具、调用工具、读取资源
+- **传输层**——可以是 stdio（子进程通信）或 HTTP（远程服务）
 
 pi 目前没有原生集成 MCP（至少 `packages/agent` 里没有 MCP 客户端）。它用的是自己的一套 `AgentTool` 接口，直接在代码里注册工具函数。这也是很多早期 Agent 框架的做法。
 
@@ -199,8 +199,8 @@ Skill 是 pi 里的一段可复用的工作流知识，告诉 Agent 怎么完成
 
 **Skill 和 Tool 的区别：**
 
-- **Tool（工具）**—— 一个具体的、可调用的函数。比如 `read_file(path)`、`execute_command(cmd)`。有输入输出参数，可以直接被 LLM 调用。
-- **Skill（技能）**—— 一段知识或步骤指南。比如"如何调试 Python 内存泄漏"。不是可调用的函数，而是注入到 System Prompt 里的上下文。
+- **Tool（工具）**——一个具体的、可调用的函数。比如 `read_file(path)`、`execute_command(cmd)`。有输入输出参数，可以直接被 LLM 调用。
+- **Skill（技能）**——一段知识或步骤指南。比如"如何调试 Python 内存泄漏"。不是可调用的函数，而是注入到 System Prompt 里的上下文。
 
 **Skill 和一般 System Prompt 的区别：**
 
@@ -241,7 +241,7 @@ Skill 是 pi 里的一段可复用的工作流知识，告诉 Agent 怎么完成
 
 ---
 
-# 第 2 章：核心数据模型 — types.ts
+# 第 2 章：核心数据模型—types.ts
 
 > 对应文件：`packages/agent/src/types.ts`（约 418 行）
 
@@ -249,7 +249,7 @@ Skill 是 pi 里的一段可复用的工作流知识，告诉 Agent 怎么完成
 
 ## 基础枚举与类型别名
 
-### `StreamFn` — Agent 和 LLM 层之间的接口
+### `StreamFn`—Agent 和 LLM 层之间的接口
 
 ```typescript
 type StreamFn = (
@@ -543,7 +543,7 @@ Agent 实例的整个生命周期
 
 ---
 
-# 第 3 章：Agent 循环 — agent-loop.ts
+# 第 3 章：Agent 循环—agent-loop.ts
 
 > 对应文件：`packages/agent/src/agent-loop.ts`（约 742 行）
 
@@ -647,7 +647,7 @@ pendingMessages = getSteeringMessages()      → 装的是 steer
 
 **内层循环条件 `while (hasMoreToolCalls || pendingMessages.length > 0)`** 的含义是：即使没有工具调用了，如果有 steer 消息还没注入，内层循环也要继续跑——它要把 steer 消息喂给 LLM 再说。
 
-## `streamAssistantResponse()` — 一次 LLM 调用
+## `streamAssistantResponse()`—一次 LLM 调用
 
 每个 Turn 的核心：调 LLM 并处理事件流。
 
@@ -686,7 +686,7 @@ streamFn(model, llmContext, options)  调 LLM
 
 关键设计：**事件流和 context 保持同步**。收到 `start` 时就把 partial message 塞进 context，收到 `text_delta` 时原地更新。这样即使 stream 中途被 abort，context 里也有一条不完整的消息，比什么都没有好。
 
-## `executeToolCalls()` — 工具执行
+## `executeToolCalls()`—工具执行
 
 ```typescript
 async function executeToolCalls(
@@ -859,7 +859,7 @@ Run（一次 prompt）
 
 ---
 
-# 第 4 章：Agent 类封装 — agent.ts
+# 第 4 章：Agent 类封装—agent.ts
 
 > 对应文件：`packages/agent/src/agent.ts`（约 557 行）
 
@@ -999,7 +999,7 @@ agent.prompt("写个服务器")
 
 ---
 
-# 第 5 章：高阶封装 — AgentHarness
+# 第 5 章：高阶封装—AgentHarness
 
 > 对应文件：`packages/agent/src/harness/agent-harness.ts`（约 995 行）
 
@@ -1082,7 +1082,7 @@ private async handleAgentEvent(event: AgentEvent): Promise<void> {
 
 ---
 
-# 第 6 章：上下文压缩 — Compaction
+# 第 6 章：上下文压缩—Compaction
 
 > 对应文件：`packages/agent/src/harness/compaction/compaction.ts`（约 755 行）
 
@@ -1173,7 +1173,7 @@ Agent 看到 CompactionSummary 消息，就像人类看到一个"会议纪要"�
 
 ---
 
-# 第 7 章：应用层 — coding-agent
+# 第 7 章：应用层—coding-agent
 
 > 对应目录：`packages/coding-agent/src/`
 
@@ -1217,7 +1217,7 @@ Agent 看到 CompactionSummary 消息，就像人类看到一个"会议纪要"�
 
 `buildSystemPrompt()` 组装：时间信息、工具说明、工作目录、可用工具列表、提示指南、项目上下文文件（AGENTS.md 等）、Skills、自定义附加内容。这个 prompt 在 `agent-harness.ts` 的 `createTurnState()` 中被动态构建，每个 Turn 可能会重新构建。
 
-## AgentSession — 胶水层
+## AgentSession—胶水层
 
 `agent-session.ts` 是连接 Agent 框架和 UI 模式的胶水层。所有模式都共用它。
 

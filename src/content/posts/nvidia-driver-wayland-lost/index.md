@@ -45,7 +45,7 @@ sponsor: true
 
 ## 原因简析
 
-在 GNOME + GDM 环境下，NVIDIA 驱动安装后有概率触发 GDM 的“禁用 Wayland”逻辑。常见表现是某些规则文件被替换或生效，导致 GDM 启动时直接把 Wayland 屏蔽掉。
+在 GNOME + GDM 环境下，NVIDIA 驱动安装后有概率触发 GDM 的「禁用 Wayland」逻辑。常见表现是某些规则文件被替换或生效，导致 GDM 启动时直接把 Wayland 屏蔽掉。
 
 这不是每台机器都会中招，但一旦中招，症状通常都很一致：登录页没有 Wayland 可选。
 
@@ -74,7 +74,7 @@ sudo mv /usr/lib/udev/rules.d/61-gdm.rules.bak /usr/lib/udev/rules.d/61-gdm.rule
 
 这是因为 NVIDIA 驱动需要通过 DRM (Direct Rendering Manager) 接口与 Wayland 通信，但这在默认情况下往往未启用。遇到这种问题可以参考下面的 Part 2 进行解决。
 
-### Part 2：开启内核模式设置 (DRM KMS) —— 外接显示器在 Wayland 下不亮的核心解决方案
+### Part 2：开启内核模式设置 (DRM KMS)——外接显示器在 Wayland 下不亮的核心解决方案
 
 这是解决外接显示器不亮最关键的一步。
 
@@ -90,7 +90,7 @@ sudo mv /usr/lib/udev/rules.d/61-gdm.rules.bak /usr/lib/udev/rules.d/61-gdm.rule
     ```text
     GRUB_CMDLINE_LINUX_DEFAULT="quiet splash nvidia-drm.modeset=1"
     ```
-    *(注意：如果你的电脑也是笔记本且支持 Optimus，有时还需要加上 `nvidia-drm.fbdev=1`，这在较新的驱动中能提升体验)*
+    *（注意：如果你的电脑也是笔记本且支持 Optimus，有时还需要加上 `nvidia-drm.fbdev=1`，这在较新的驱动中能提升体验）*
 
 3.  **更新 GRUB 并重启**：
     *   **Debian/Ubuntu/Mint/Kali**:

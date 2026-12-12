@@ -35,15 +35,15 @@ sponsor: true
 
 这是一次挺典型的「双系统惊魂」——装完 Debian，开机一看：Windows 盘没了。
 
-**硬件环境**：Dell G3 游戏本，512G NVMe 固态硬盘 + 512G SATA 固态硬盘。
+**硬件环境**：Dell G3 游戏本，512 GB NVMe 固态硬盘 + 512 GB SATA 固态硬盘。
 
 **我的操作**：在一块空闲盘上安装 Debian 13，安装程序选择了「自动分配最大可用空间」。
 
-**当时的现象**：进 Debian 后用 `fdisk -l`、`lsblk` 一看，系统里只剩一块 476G 左右的盘（Debian 所在盘），另一块装满数据的 Windows 盘仿佛人间蒸发。
+**当时的现象**：进 Debian 后用 `fdisk -l`、`lsblk` 一看，系统里只剩一块 476 GB 左右的盘（Debian 所在盘），另一块装满数据的 Windows 盘仿佛人间蒸发。
 
 第一反应当然是：完了，是不是我分区时手滑把 Windows 盘给抹了？
 
-结论先说在前面：**这次并不是误格式化，也不是硬盘物理损坏，而是 BIOS 的存储模式（Intel RST/RAID On）导致 Linux 「看不见」那块盘**。下面按我当时的排查顺序，把整个过程整理成可复用的修复流程。
+结论先说在前面：**这次并不是误格式化，也不是硬盘物理损坏，而是 BIOS 的存储模式（Intel RST/RAID On）导致 Linux「看不见」那块盘**。下面按我当时的排查顺序，把整个过程整理成可复用的修复流程。
 
 ### 预备知识
 
@@ -220,7 +220,7 @@ bcdedit /set {default} safeboot minimal
 bcdedit /deletevalue {default} safeboot
 ```
 
-#### 5. （可选）Linux 挂载失败：BitLocker 与快速启动
+#### 5.（可选）Linux 挂载失败：BitLocker 与快速启动
 
 排查过程中我还遇到过这种信息：
 
@@ -286,7 +286,7 @@ bcdedit /deletevalue {default} safeboot
 - **要启动 Windows**：你只需要 EFI 分区（`ESP`，vfat）是可见的，GRUB 就能链式引导 Windows Boot Manager；BitLocker 不影响「能不能进 Windows」。
 - **要在 Linux 下读 Windows 大分区**：就不要再拿 `ntfsfix` 去碰 BitLocker 分区了，要么在 Windows 里解密/暂停 BitLocker，要么走 `dislocker` 这条路。
 
-#### 6. （复盘补充）为什么日志里会出现「sdb1/exFAT」的烟雾弹
+#### 6.（复盘补充）为什么日志里会出现「sdb1/exFAT」的烟雾弹
 
 我当时在 `dmesg` 里还看到过这样一行：
 

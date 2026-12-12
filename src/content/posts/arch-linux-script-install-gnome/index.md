@@ -20,7 +20,7 @@ draft: false
 
 - **第一次安装：** 跟着视频用 `archinstall` 装的，能用但小问题不少。更关键的是当时没认真看 Arch Wiki，把引导分区放在了 Windows 磁盘上，后来 Windows 更新改了引导项，直接无法开机。那时也不会救援，只能重装。
 
-- **第二次安装：** 这次是按[archlinux 简明指南](https://arch.icekylin.online/guide/)、[Archlinux-Gnome-FullGuide-ShorinArchExperience](https://github.com/shorinkiwata/Archlinux-Gnome-FullGuide-ShorinArchExperience/tree/main)和 [Arch Wiki](https://wiki.archlinux.org/)手动安装，但因为没有完整记录操作步骤，后面出现了掉引导、掉驱动、掉声音、掉网络等问题，最终还是没救回来。
+- **第二次安装：** 这次是按 [archlinux 简明指南](https://arch.icekylin.online/guide/)、[Archlinux-Gnome-FullGuide-ShorinArchExperience](https://github.com/shorinkiwata/Archlinux-Gnome-FullGuide-ShorinArchExperience/tree/main) 和 [Arch Wiki](https://wiki.archlinux.org/) 手动安装，但因为没有完整记录操作步骤，后面出现了掉引导、掉驱动、掉声音、掉网络等问题，最终还是没救回来。
 
 这篇文档的主干来自上面两篇指南，并补充了主包自己踩坑后总结的实战经验。由于本次是实体机安装，安装阶段图片会比较少（部分示意图来自原指南）；后续如果在虚拟机重装，会再补图完善。
 
@@ -136,36 +136,36 @@ archinstall
 
 - 情况一：整块空闲硬盘安装 Arch
 
-1. 选择第一项进行自动分区 > 要使用的硬盘 > btrfs（文件系统） > yes（是否使用推荐子卷布局） > use compression（透明压缩）
-2. 选择 btrfs snapshots（快照软件） > Snapper，选择 back 返回。
+1. 选择第一项进行自动分区 > 要使用的硬盘 > btrfs（文件系统）> yes（是否使用推荐子卷布局）> use compression（透明压缩）
+2. 选择 btrfs snapshots（快照软件）> Snapper，选择 back 返回。
 
 - 情况二：和其他系统共享同一块硬盘：选择第二项手动分区 > 要使用的硬盘
 
-1. 创建启动分区：选中要使用的空闲空间 > Size（分区大小）1024MB > Filesystem（文件系统）FAT32 > Mountpoint（挂载点）/boot
+1. 创建启动分区：选中要使用的空闲空间 > Size（分区大小）1024 MB > Filesystem（文件系统）FAT32 > Mountpoint（挂载点）/boot
 
-2. 创建 swap 分区（可选）：**如果你不需要“休眠到硬盘（hibernate）”的话可以跳过这一步**。休眠指把系统当前状态写入硬盘，然后电脑完全断电，下一次开机恢复到休眠前的状态。swap 交换空间与虚拟内存和休眠有关。建议设置 zram 作为日常 swap，**仅在需要休眠时再配置硬盘 swap**。swap 有分区或文件两种方式：分区更简单，文件更灵活。
+2. 创建 swap 分区（可选）：**如果你不需要「休眠到硬盘（hibernate）」的话可以跳过这一步**。休眠指把系统当前状态写入硬盘，然后电脑完全断电，下一次开机恢复到休眠前的状态。swap 交换空间与虚拟内存和休眠有关。建议设置 zram 作为日常 swap，**仅在需要休眠时再配置硬盘 swap**。swap 有分区或文件两种方式：分区更简单，文件更灵活。
 
 | 内存 | 不需要睡眠 | 需要睡眠 | 不建议超过 |  |
 | --- | --- | --- | --- | --- |
-| 1GB | 1GB | 2GB | 2GB |  |
-| 2GB | 2GB | 3GB | 4GB |  |
-| 3GB | 3GB | 5GB | 6GB |  |
-| 4GB | 4GB | 6GB | 8GB |  |
-| 5GB | 2GB | 7GB | 10GB |  |
-| 6GB | 2GB | 8GB | 12GB |  |
-| 8GB | 3GB | 11GB | 16GB |  |
-| 12GB | 3GB | 15GB | 24GB |  |
-| 16GB | 4GB | 20GB | 32GB |  |
-| 24GB | 5GB | 29GB | 48GB |  |
-| 32GB | 6GB | 38GB | 64GB |  |
-| 64GB | 8GB | 72GB | 128GB |  |
-| 128GB | 11GB | 139GB | 256GB |  |
-| 256GB | 16GB | 272GB | 512GB |  |
-| 512GB | 23GB | 535GB | 1TB |  |
-| 1TB | 32GB | 1056GB | 2TB |  |
-| 2TB | 46GB | 2094GB | 4TB |  |
-| 4TB | 64GB | 4160GB | 8TB |  |
-| 8TB | 91GB | 8283GB | 16TB |  |
+| 1 GB | 1 GB | 2 GB | 2 GB |  |
+| 2 GB | 2 GB | 3 GB | 4 GB |  |
+| 3 GB | 3 GB | 5 GB | 6 GB |  |
+| 4 GB | 4 GB | 6 GB | 8 GB |  |
+| 5 GB | 2 GB | 7 GB | 10 GB |  |
+| 6 GB | 2 GB | 8 GB | 12 GB |  |
+| 8 GB | 3 GB | 11 GB | 16 GB |  |
+| 12 GB | 3 GB | 15 GB | 24 GB |  |
+| 16 GB | 4 GB | 20 GB | 32 GB |  |
+| 24 GB | 5 GB | 29 GB | 48 GB |  |
+| 32 GB | 6 GB | 38 GB | 64 GB |  |
+| 64 GB | 8 GB | 72 GB | 128 GB |  |
+| 128 GB | 11 GB | 139 GB | 256 GB |  |
+| 256 GB | 16 GB | 272 GB | 512 GB |  |
+| 512 GB | 23 GB | 535 GB | 1 TB |  |
+| 1 TB | 32 GB | 1056 GB | 2 TB |  |
+| 2 TB | 46 GB | 2094 GB | 4 TB |  |
+| 4 TB | 64 GB | 4160 GB | 8 TB |  |
+| 8 TB | 91 GB | 8283 GB | 16 TB |  |
 |  |  |  |  |  |
 
 ```text
@@ -174,19 +174,19 @@ archinstall
 
 3. 创建 root 分区：Size 部分直接回车分配全部空间 > btrfs > 选中刚刚创建的 btrfs 回车。选择 Mark/Unmark as compressed 设置透明压缩；再选择 Set subvolumes（创建子卷）> Add subvolume，至少创建 root 子卷和 home 子卷：Subvolume name 设为 `@`，对应 mountpoint 为 `/`；`@home` 对应 `/home`。最后 confirm and exit > confirm and exit > back 退出硬盘分区。
 
-#### Swap（zram交换空间）
+#### Swap（zram 交换空间）
 
 这一步会自动帮你配置 zram 交换空间，选择 `Yes` 开启即可。
 
-#### Bootloader引导系统
+#### Bootloader 引导系统
 
 最常用的是 GRUB，选择 GRUB 即可；有其他需求再按需查文档。
 
-#### Hostname主机名
+#### Hostname 主机名
 
 不用改，你想要改成其他名字也行
 
-#### Authentication身份认证
+#### Authentication 身份认证
 
 - `Root password`：设置管理员密码。
 
@@ -214,7 +214,7 @@ archinstall
 
 按 `Tab` 键切换选项。偏续航可选 `linux`，偏性能可选 `linux-zen`。
 
-#### Network configuration （网络配置）
+#### Network configuration（网络配置）
 
 建议选第三项 `NetworkManager`，它和 GNOME / KDE Plasma 集成最好。
 
@@ -232,9 +232,9 @@ archinstall
 
 #### Timezone（时区）
 
-左斜杠键搜索Shanghai，这里没有北京，不要找北京了。
+左斜杠键搜索 Shanghai，这里没有北京，不要找北京了。
 
-#### Automatic time sync (NTP) （自动启用网络时间同步）
+#### Automatic time sync (NTP)（自动启用网络时间同步）
 
 默认开启，不用修改
 
@@ -327,7 +327,7 @@ pacman -S fastfetch
 
 ### 显卡驱动和硬件编解码
 
-以 4060 和 780M 为例。
+以 4060 和 780 MB 为例。
 
 参考链接：[NVIDIA - ArchWiki](https://wiki.archlinux.org/title/NVIDIA)、[AMDGPU](https://wiki.archlinux.org/title/AMDGPU)
 
@@ -353,7 +353,7 @@ sudo pacman -S mesa lib32-mesa vulkan-intel lib32-vulkan-intel
 sudo pacman -S --needed nvidia-dkms nvidia-settings nvidia-utils lib32-nvidia-utils
 ```
 
-显卡驱动的选择：先在[CodeNames · freedesktop.org](https://nouveau.freedesktop.org/CodeNames.html)搜索自己的显卡，确认对应的 family；然后在[NVIDIA - ArchWiki](https://wiki.archlinux.org/title/NVIDIA)查对应驱动。NV160 family 往后的显卡通常可用 `nvidia-open`；NV110~NV190 如果 `nvidia-open` 表现不佳可以使用 `nvidia`。注意：非 stable 内核要安装的驱动包可能不同，具体看 wiki，例如 zen 内核常见是 `nvidia-open-dkms`。
+显卡驱动的选择：先在 [CodeNames · freedesktop.org](https://nouveau.freedesktop.org/CodeNames.html) 搜索自己的显卡，确认对应的 family；然后在 [NVIDIA - ArchWiki](https://wiki.archlinux.org/title/NVIDIA) 查对应驱动。NV160 family 往后的显卡通常可用 `nvidia-open`；NV110~NV190 如果 `nvidia-open` 表现不佳可以使用 `nvidia`。注意：非 stable 内核要安装的驱动包可能不同，具体看 wiki，例如 zen 内核常见是 `nvidia-open-dkms`。
 
 - AMD 显卡一般不需要额外安装专有驱动，确认 Vulkan 相关包即可。
 
@@ -398,7 +398,7 @@ gnome-software 是软件商城
 flatpak 是跨发行版通用的软件打包形式，通常版本更新会更及时
 ```
 
-- 临时开启GDM
+- 临时开启 GDM
 
 ```bash
 systemctl start gdm 
@@ -430,7 +430,7 @@ sudo pacman -S --needed pipewire pipewire-pulse pipewire-alsa pipewire-jack wire
 systemctl --user enable --now pipewire pipewire-pulse wireplumber
 ```
 
-- 可选：安装GUI（图形界面管理工具）
+- 可选：安装 GUI（图形界面管理工具）
 
 ```bash
 sudo pacman -S pavucontrol 
@@ -446,7 +446,7 @@ sudo pacman -S --needed bluez bluez-utils
 sudo systemctl enable --now bluetooth
 ```
 
-#### 安装高级网络配置工具nm-connection-editor
+#### 安装高级网络配置工具 nm-connection-editor
 
 ```bash
 sudo pacman -S --needed network-manager-applet dnsmasq
@@ -462,7 +462,7 @@ AUR 上很多包在无代理环境下很难下载，所以建议先把网络环�
   sudo vim /etc/pacman.conf
 ```
 
-文件底部写入（ctrl+shift+V粘贴）：
+文件底部写入（ctrl+shift+V 粘贴）：
 
 ```ini
   [archlinuxcn]
@@ -498,7 +498,7 @@ yay -S ttf-ms-win11-auto-zh_cn
 sudo vim /etc/locale.gen 
 ```
 
-左斜杠键搜索，取消zh\_CN.UTF-8的注释
+左斜杠键搜索，取消 zh\_CN.UTF-8 的注释
 
 ```bash
 sudo locale-gen
@@ -512,7 +512,7 @@ sudo locale-gen
 sudo flatpak remote-modify flathub --url=https://mirror.sjtu.edu.cn/flathub
 ```
 
-#### fcitx5输入法
+#### fcitx5 输入法
 
 已知问题：在某些应用里面会吞字，或者某个按键没能被输入法获取直接变成英文字母输入。
 
@@ -609,7 +609,7 @@ yay -S linuxqq-appimage wechat-appimage wps-office-cn wps-office-mui-zh-cn obsid
 ```
 
 - 关于 WPS 打开文件的问题  
-  WPS 在 Linux 上可能出现“设置打开方式后仍无法通过双击打开文档”的问题。一般在设置里切换窗口管理模式，改成“多组件模式”后即可双击打开；之后再切回原来的模式通常也不影响文件打开。（Linux，很神奇吧）
+  WPS 在 Linux 上可能出现「设置打开方式后仍无法通过双击打开文档」的问题。一般在设置里切换窗口管理模式，改成「多组件模式」后即可双击打开；之后再切回原来的模式通常也不影响文件打开。（Linux，很神奇吧）
 
 - 关于字体：从网上下载常用办公字体后，解压并存放到 `~/.local/share/fonts`（建议分目录整理），然后刷新字体缓存：`fc-cache --force`。
 
@@ -708,7 +708,7 @@ flatpak install flathub com.mattjakeman.ExtensionManager
 
 - color picker 用来吸取屏幕颜色，对自定义很实用。
 
-- Arch Linux Updates Indicator 在面板上显示一个和arch更新相关的图标。要安装pacman-contrib。设置取消始终显示，高级设置里命令改成
+- Arch Linux Updates Indicator 在面板上显示一个和 arch 更新相关的图标。要安装 pacman-contrib。设置取消始终显示，高级设置里命令改成
 
 ```bash
   ghostty -e sudo pacman -Syu
@@ -732,7 +732,7 @@ sudo vim /etc/mkinitcpio.conf
 在 `HOOKS()` 里添加 `resume`，注意要放在 `udev` 后面。
 ```
 
-- 重新生成initramfs
+- 重新生成 initramfs
 
 ```bash
 sudo mkinitcpio -P
@@ -754,9 +754,9 @@ systemctl hibernate
 
 [GitHub - Stunkymonkey/nautilus-open-any-terminal](https://github.com/Stunkymonkey/nautilus-open-any-terminal)
 
-这是一个在文件管理器“右键在此处打开终端”的功能
+这是一个在文件管理器「右键在此处打开终端」的功能
 
-- 如果用的是ghostty
+- 如果用的是 ghostty
 
 ```bash
 sudo pacman -S nautilus-python
@@ -780,7 +780,7 @@ sudo pacman -S dconf-editor
 修改配置，路径为/com/github/stunkymonkey/nautilus-open-any-terminal
 ```
 
-重载nautilus
+重载 nautilus
 
 ```bash
 nautilus -q 
@@ -833,7 +833,7 @@ ASUS 电脑可安装 supergfxctl 与对应扩展：
 yay -S supergfxctl
 ```
 
-安装扩展supergfxctl switch
+安装扩展 supergfxctl switch
 
 #### 快照
 
@@ -924,9 +924,9 @@ source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zs
 
 安装扩展：
 
-`Lock screen background`用于修改锁屏壁纸
+`Lock screen background` 用于修改锁屏壁纸
 
-`Blur my Shell`可以让黑边变为模糊效果，同时可以对窗口元素进行修改
+`Blur my Shell` 可以让黑边变为模糊效果，同时可以对窗口元素进行修改
 
 ##### 可选：动态壁纸
 
@@ -934,7 +934,7 @@ source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zs
 
 这个软件对性能有一定要求，低配电脑建议跳过这一步。
 
-#### GRUB主题
+#### GRUB 主题
 
 使用 yay 安装 `grub-customizer`。
 
@@ -969,7 +969,7 @@ sudo pacman -S steam
 
 ## 收尾：给未来的你留一条回头路
 
-如果你能看到这里，恭喜你：你已经不只是“把 Arch 装上了”，而是把一套可维护、可回滚、可持续折腾的工作流搭起来了。
+如果你能看到这里，恭喜你：你已经不只是「把 Arch 装上了」，而是把一套可维护、可回滚、可持续折腾的工作流搭起来了。
 
 最后给你一个收尾检查单，供你参考：
 
@@ -980,6 +980,6 @@ sudo pacman -S steam
 5. **回滚可用**：Snapper / btrfs-assistant 可创建并恢复快照。
 6. **更新有策略**：大版本与关键组件更新前先看公告、先做快照。
 
-Linux 这条路的核心从来不是“永不翻车”，而是“翻车后能自己把车扶起来”。
+Linux 这条路的核心从来不是「永不翻车」，而是「翻车后能自己把车扶起来」。
 
 祝你折腾顺利，系统稳定，少掉引导，少炸驱动，多写点自己的经验文档。

@@ -109,7 +109,7 @@ sudo dnf copr enable @caddy/caddy
 sudo dnf install caddy
 ```
 
-#### WordPress迁移
+#### WordPress 迁移
 参考 [这篇文章](https://www.cnblogs.com/linux-xiaofeixiang/p/18946019)。
 
 简单来说就是在原来的网站安装一个名为 `All-in-One WP Migration and Backup` 的插件，然后导出一个 `.wpress` 文件。然后我们在新的网站上安装同样的插件导入。
@@ -126,7 +126,7 @@ php_value max_execution_time 300
 php_value max_input_time 300
 ```
 
-上面配置需要加在 BEGIN和END行之间。
+上面配置需要加在 BEGIN 和 END 行之间。
 
 2. `wp-config.php` 修改，增加如下配置：
 

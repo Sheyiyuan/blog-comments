@@ -13,7 +13,7 @@ cover: "images/1759243177-asutesia.jpg"
 ---
 _她在夜空的孤岛中重获新生_
 
-> 文by 社·令寄了·澄闪歪了·我歪三次·亦园  
+> 文 by 社·令寄了·澄闪歪了·我歪三次·亦园  
 > 封面 [アスタシア](https://www.pixiv.net/artworks/77820485) by [Saclia](https://www.pixiv.net/users/19920821)  
 > 原作 明日方舟
 
