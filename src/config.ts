@@ -107,7 +107,8 @@ export const siteConfig: SiteConfig = {
 	favicon: [
 		{
 			/** 浏览器标签页图标（相对 `public/`） */
-			src: "/icons/01.png",
+			src: "/icons/favicon.png",
+			sizes: "128x128",
 		},
 	],
 };
@@ -217,7 +218,7 @@ export const friendsConfig: FriendsConfig = {
 			url: "https://blog.baios.net",
 			description: "科技 共享 二次元",
 			avatar:
-				"http://blog.baios.net/wp-content/uploads/2024/07/1720800619-1718780941-1666863869324.ico",
+				"https://blog.baios.net/wp-content/uploads/2024/07/1720800619-1718780941-1666863869324.ico",
 			newTab: true,
 		},
 		{

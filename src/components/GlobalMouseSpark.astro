@@ -50,6 +50,13 @@ const mouseSparkConfig = {
 			enableTrail: mouseSparkConfig.enableTrail,
 		};
 
+		const reducedMotionQuery = window.matchMedia
+			? window.matchMedia("(prefers-reduced-motion: reduce)")
+			: null;
+		const coarsePointerQuery = window.matchMedia
+			? window.matchMedia("(hover: none) and (pointer: coarse)")
+			: null;
+
 		const state = {
 			waves: [],
 			sparks: [],
@@ -60,7 +67,20 @@ const mouseSparkConfig = {
 			lastFrameTime: performance.now(),
 			ctx: null,
 			canvas: null,
+			disabled: false,
 		};
+
+		function computeDisabled() {
+			return Boolean(reducedMotionQuery?.matches || coarsePointerQuery?.matches);
+		}
+
+		function hasActiveEffects() {
+			return (
+				state.waves.length > 0 ||
+				state.sparks.length > 0 ||
+				state.trail.length > 0
+			);
+		}
 
 		function ensureCanvas() {
 			if (state.canvas && document.body.contains(state.canvas)) {
@@ -77,6 +97,45 @@ const mouseSparkConfig = {
 			state.ctx = canvas.getContext("2d");
 			resize();
 			return canvas;
+		}
+
+		function clearCanvas() {
+			if (!state.ctx || !state.canvas) {
+				return;
+			}
+			state.ctx.save();
+			state.ctx.setTransform(1, 0, 0, 1, 0, 0);
+			state.ctx.clearRect(0, 0, state.canvas.width, state.canvas.height);
+			state.ctx.restore();
+		}
+
+		function stopLoop() {
+			if (state.rafId) {
+				cancelAnimationFrame(state.rafId);
+				state.rafId = 0;
+			}
+		}
+
+		function startLoop() {
+			if (state.rafId || state.disabled || document.hidden) {
+				return;
+			}
+			ensureCanvas();
+			state.lastFrameTime = performance.now();
+			state.rafId = requestAnimationFrame(loop);
+		}
+
+		function syncDisabledState() {
+			state.disabled = computeDisabled();
+			if (state.disabled) {
+				stopLoop();
+				state.waves.length = 0;
+				state.sparks.length = 0;
+				state.trail.length = 0;
+				state.isDown = false;
+				state.lastPos = null;
+				clearCanvas();
+			}
 		}
 
 		function resize() {
@@ -133,24 +192,24 @@ const mouseSparkConfig = {
 		}
 
 		function loop(now) {
+			state.rafId = 0;
+			if (state.disabled || document.hidden) {
+				return;
+			}
 			ensureCanvas();
 			if (!state.ctx || !state.canvas) {
-				state.rafId = requestAnimationFrame(loop);
 				return;
 			}
 			const ctx = state.ctx;
 			const baseFrameMs = 1000 / 60;
 			const maxDeltaMs = 100;
-			const deltaMs = Math.min(now - state.lastFrameTime, maxDeltaMs);
+			const deltaMs = Math.min(Math.max(0, now - state.lastFrameTime), maxDeltaMs);
 			state.lastFrameTime = now;
 			const frameScale = (deltaMs / baseFrameMs) * config.speed;
 
-			if (
-				state.waves.length > 0 ||
-				state.sparks.length > 0 ||
-				state.trail.length > 0
-			) {
-				ctx.clearRect(0, 0, state.canvas.width, state.canvas.height);
+			clearCanvas();
+
+			if (hasActiveEffects()) {
 				ctx.globalCompositeOperation = "lighter";
 
 				for (let i = state.trail.length - 1; i >= 0; i--) {
@@ -241,16 +300,27 @@ const mouseSparkConfig = {
 				ctx.globalCompositeOperation = "source-over";
 			}
 
-			state.rafId = requestAnimationFrame(loop);
+			if (hasActiveEffects()) {
+				state.rafId = requestAnimationFrame(loop);
+			} else {
+				clearCanvas();
+			}
 		}
 
 		function onMouseDown(e) {
+			if (state.disabled) {
+				return;
+			}
 			state.isDown = true;
 			state.lastPos = { x: e.clientX, y: e.clientY };
 			boom(e.clientX, e.clientY);
+			startLoop();
 		}
 
 		function onMouseMove(e) {
+			if (state.disabled) {
+				return;
+			}
 			if (!state.isDown && !config.enableTrail) {
 				return;
 			}
@@ -284,10 +354,20 @@ const mouseSparkConfig = {
 					f: 0.95,
 				});
 			}
+
+			startLoop();
 		}
 
 		function onMouseUp() {
 			state.isDown = false;
+		}
+
+		function onVisibilityChange() {
+			if (document.hidden) {
+				stopLoop();
+			} else if (hasActiveEffects()) {
+				startLoop();
+			}
 		}
 
 		function onAfterSwap() {
@@ -295,12 +375,15 @@ const mouseSparkConfig = {
 			resize();
 		}
 
+		syncDisabledState();
 		ensureCanvas();
 		window.addEventListener("resize", resize);
 		window.addEventListener("mousedown", onMouseDown);
-		window.addEventListener("mousemove", onMouseMove);
+		window.addEventListener("mousemove", onMouseMove, { passive: true });
 		window.addEventListener("mouseup", onMouseUp);
+		document.addEventListener("visibilitychange", onVisibilityChange);
 		document.addEventListener("astro:after-swap", onAfterSwap);
-		state.rafId = requestAnimationFrame(loop);
+		reducedMotionQuery?.addEventListener?.("change", syncDisabledState);
+		coarsePointerQuery?.addEventListener?.("change", syncDisabledState);
 	})();
 </script>

@@ -285,9 +285,11 @@ const bannerOffset =
 								position={backgroundImagePosition || "center"}
 								class="w-full h-full !transition-none dark:hidden"
 								overlayTransition={false}
-								loading="eager"
-								decoding="sync"
-								fetchPriority="high"
+								loading="lazy"
+								decoding="async"
+								fetchPriority="auto"
+								widths={[960, 1440, 1920]}
+								sizes="100vw"
 								style={`opacity: ${backgroundOpacity};`}
 							/>
 							<ImageWrapper
@@ -296,9 +298,11 @@ const bannerOffset =
 								position={backgroundImagePosition || "center"}
 								class="w-full h-full !transition-none hidden dark:block"
 								overlayTransition={false}
-								loading="eager"
-								decoding="sync"
-								fetchPriority="high"
+								loading="lazy"
+								decoding="async"
+								fetchPriority="auto"
+								widths={[960, 1440, 1920]}
+								sizes="100vw"
 								style={`opacity: ${backgroundOpacity};`}
 							/>
 						</>
@@ -310,8 +314,10 @@ const bannerOffset =
 							class="w-full h-full !transition-none"
 							overlayTransition={false}
 							loading="eager"
-							decoding="sync"
+							decoding="async"
 							fetchPriority="high"
+							widths={[960, 1440, 1920]}
+							sizes="100vw"
 							style={`opacity: ${backgroundOpacity};`}
 						/>
 					)

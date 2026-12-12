@@ -1,3 +1,4 @@
+import { Image } from 'astro:assets';
 import ToolGroup from '../../components/misc/ToolGroup.astro';
 import ToolCard from '../../components/misc/ToolCard.astro';
 import CollapsibleSection from '../../components/misc/CollapsibleSection.astro';
@@ -51,7 +52,7 @@ import hanpaiPng from './images/hanpai.png';
 正是因为 TRPG，我结识了改变我轨迹的“人”——这个是我家的骰娘，滩间铁半拍。
 
 <div align="center">
-  <img src={hanpaiPng.src} alt="这是半拍，她很可爱" width="30%" />
+  <Image src={hanpaiPng} alt="这是半拍，她很可爱" width={480} loading="lazy" decoding="async" style="width: 30%; height: auto; margin: 0 auto;" />
   <div align="center" style="margin-top: -4px; opacity: 0.75; font-style: italic;">
   一切的起点：为了让她拥有灵魂，我误打误撞闯进了代码的世界。
   </div>
@@ -61,7 +62,7 @@ import hanpaiPng from './images/hanpai.png';
 
 <CollapsibleSection summary="点击展开大事记">
   <div style="margin-top: 20px;">
-    <Timeline client:idle />
+    <Timeline />
   </div>
 </CollapsibleSection>
 

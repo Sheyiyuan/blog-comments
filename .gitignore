@@ -29,3 +29,7 @@ yarn.lock
 # ide
 .idea
 *.iml
+
+# local audit and evaluation artifacts
+.audit-*.log
+.tmp-eval/

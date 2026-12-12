@@ -155,7 +155,12 @@ test("sitemap skips legacy pagers and old public slugs", () => {
 		true,
 	);
 	assert.equal(isRedirectOnlyPath("/posts/邂逅/"), true);
-	assert.equal(legacyRedirects["/posts/邂逅/"], "/fiction/unecpected-meeting/");
+	assert.equal(legacyRedirects["/posts/邂逅/"], "/fiction/unexpected-meeting/");
+	assert.equal(isRedirectOnlyPath("/fiction/unecpected-meeting/"), true);
+	assert.equal(
+		legacyRedirects["/fiction/unecpected-meeting/"],
+		"/fiction/unexpected-meeting/",
+	);
 	assert.equal(
 		legacyRedirects["/posts/arch-linux中的虚拟机kvm-软件安装/"],
 		"/posts/arch-linux-kvm/",

@@ -13,6 +13,8 @@ interface Props {
 	loading?: "eager" | "lazy";
 	decoding?: "sync" | "async" | "auto";
 	fetchPriority?: "high" | "low" | "auto";
+	widths?: number[];
+	sizes?: string;
 }
 
 import { Image } from "astro:assets";
@@ -28,6 +30,8 @@ const {
 	loading = "lazy",
 	decoding = "async",
 	fetchPriority = "auto",
+	widths,
+	sizes,
 } = Astro.props;
 const className = Astro.props.class;
 const style = Astro.props.style;
@@ -71,6 +75,6 @@ const imageStyle = `object-position: ${position}`;
 ---
 <div id={id} class:list={[className, 'overflow-hidden relative']} style={style}>
 	<div class:list={["absolute inset-0 dark:bg-black/10 bg-opacity-50 pointer-events-none", {"transition": overlayTransition}]}></div>
-	{isLocal && img && <Image src={img} alt={alt || ""} class={imageClass} style={imageStyle} loading={loading} decoding={decoding} fetchpriority={fetchPriority}/>}
+	{isLocal && img && <Image src={img} alt={alt || ""} class={imageClass} style={imageStyle} loading={loading} decoding={decoding} fetchpriority={fetchPriority} {...(widths ? { widths } : {})} {...(sizes ? { sizes } : {})}/>}
 	{!isLocal && hasSrc && <img src={isPublic ? url(src) : src} alt={alt || ""} class={imageClass} style={imageStyle} loading={loading} decoding={decoding} fetchpriority={fetchPriority}/>}
 </div>

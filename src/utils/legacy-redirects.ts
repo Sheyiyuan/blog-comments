@@ -1,7 +1,7 @@
 /**
  * Public paths from before the English slug rename, plus the parenthesis-less
- * KVM URL that article text actually linked to.
- * Destinations keep the current fiction spelling, including `unecpected-meeting`.
+ * KVM URL that article text actually linked to and the old `unecpected-meeting`
+ * fiction typo.
  */
 export const legacyRedirects: Record<string, string> = {
 	"/posts/arch-linux中的conda/": "/posts/arch-linux-conda/",
@@ -25,7 +25,8 @@ export const legacyRedirects: Record<string, string> = {
 	"/posts/winapps-linux日用的最后一块拼图/": "/posts/winapps-linux/",
 	"/posts/遥远的重逢/": "/fiction/far-reunion/",
 	"/posts/星光寥落之夜/": "/fiction/starless-night/",
-	"/posts/邂逅/": "/fiction/unecpected-meeting/",
+	"/posts/邂逅/": "/fiction/unexpected-meeting/",
+	"/fiction/unecpected-meeting/": "/fiction/unexpected-meeting/",
 	"/notes/css-盒模型/": "/notes/css-box-model/",
 	"/notes/css-选择器/": "/notes/css-selectors/",
 	"/notes/css-文本样式/": "/notes/css-text-styles/",

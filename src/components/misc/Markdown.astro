@@ -3,10 +3,10 @@ import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/jetbrains-mono/wght-italic.css";
 
 interface Props {
-	class: string;
+	class?: string;
 	style?: string;
 }
-const className = Astro.props.class;
+const className = Astro.props.class ?? "";
 const style = Astro.props.style;
 ---
 <div data-pagefind-body class={`prose dark:prose-invert prose-base !max-w-none custom-md ${className}`} style={style}>
