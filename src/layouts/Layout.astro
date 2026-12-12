@@ -258,6 +258,62 @@ const bannerOffset =
 						if (!inside) e.target.close();
 					}
 				});
+
+				// Inline copy button delegation (works across Swup navigations, e.g. /links/)
+				const copyTextFallback = (text) => {
+					const textarea = document.createElement('textarea');
+					textarea.value = text;
+					textarea.setAttribute('readonly', '');
+					textarea.style.position = 'fixed';
+					textarea.style.opacity = '0';
+					document.body.appendChild(textarea);
+					textarea.select();
+					let ok = false;
+					try {
+						ok = document.execCommand('copy');
+					} catch {
+						ok = false;
+					}
+					textarea.remove();
+					return ok;
+				};
+
+				document.addEventListener('click', async (e) => {
+					const btn = e.target?.closest?.('[data-copy-text]');
+					if (!btn) return;
+					const text = btn.getAttribute('data-copy-text');
+					if (!text) return;
+
+					let copied = false;
+					try {
+						if (navigator.clipboard?.writeText) {
+							await navigator.clipboard.writeText(text);
+							copied = true;
+						} else {
+							copied = copyTextFallback(text);
+						}
+					} catch {
+						copied = copyTextFallback(text);
+					}
+					if (!copied) return;
+
+					const defaultIcon = btn.querySelector('.copy-icon-default');
+					const doneIcon = btn.querySelector('.copy-icon-done');
+					const labelEl = btn.querySelector('.copy-label');
+					defaultIcon?.classList.add('hidden');
+					doneIcon?.classList.remove('hidden');
+					if (labelEl) labelEl.textContent = '已复制';
+
+					const prevTimer = Number(btn.getAttribute('data-copy-timer') || '0');
+					if (prevTimer) window.clearTimeout(prevTimer);
+					const nextTimer = window.setTimeout(() => {
+						defaultIcon?.classList.remove('hidden');
+						doneIcon?.classList.add('hidden');
+						if (labelEl) labelEl.textContent = '复制';
+						btn.removeAttribute('data-copy-timer');
+					}, 1600);
+					btn.setAttribute('data-copy-timer', String(nextTimer));
+				});
 			})();
 		</script>
 		<style define:vars={{
@@ -400,6 +456,7 @@ import {
 	// ClickScrollPlugin
 } from 'overlayscrollbars';
 import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
+import {clearSearchLocate, runPendingSearchLocate} from "../utils/search-locate";
 import {pathsEqual, url} from "../utils/url-utils";
 import {
 	BANNER_HEIGHT,
@@ -459,11 +516,6 @@ let sidebarOutAnimations: Animation[] = [];
 let pendingSidebarInSelectors: string[] = [];
 let hasSidebarNavigationTransition = false;
 let activeSidebarOutSelectors: string[] = [];
-
-function getRightSidebarMode(pathname: string) {
-	if (pathname.startsWith('/posts/') || pathname.startsWith('/notes/')) return 'toc';
-	return 'none';
-}
 
 function getSidebarAnimationTargetsBySelectors(selectors: string[]) {
 	const targets: HTMLElement[] = [];
@@ -559,22 +611,25 @@ function loadHue() {
 function initCustomScrollbar() {
 	const bodyElement = document.querySelector('body');
 	if (!bodyElement) return;
-	OverlayScrollbars(
-		// docs say that a initialization to the body element would affect native functionality like window.scrollTo
-		// but just leave it here for now
-		{
-			target: bodyElement,
-			cancel: {
-				nativeScrollbarsOverlaid: true,    // don't initialize the overlay scrollbar if there is a native one
-			}
-		}, {
-		scrollbars: {
-			theme: 'scrollbar-base scrollbar-auto py-1',
-			autoHide: 'move',
-			autoHideDelay: 500,
-			autoHideSuspend: false,
-		},
-	});
+	if (!bodyElement.hasAttribute('data-os-body-initialized')) {
+		bodyElement.setAttribute('data-os-body-initialized', 'true');
+		OverlayScrollbars(
+			// docs say that a initialization to the body element would affect native functionality like window.scrollTo
+			// but just leave it here for now
+			{
+				target: bodyElement,
+				cancel: {
+					nativeScrollbarsOverlaid: true,    // don't initialize the overlay scrollbar if there is a native one
+				}
+			}, {
+			scrollbars: {
+				theme: 'scrollbar-base scrollbar-auto py-1',
+				autoHide: 'move',
+				autoHideDelay: 500,
+				autoHideSuspend: false,
+			},
+		});
+	}
 
 	const katexElements = document.querySelectorAll('.katex-display') as NodeListOf<HTMLElement>;
 
@@ -673,13 +728,66 @@ function init() {
 	initCustomScrollbar();
 	showBanner();
 	applyEssayIndexTagFilter();
+	runPendingSearchLocate();
 }
 
 function getExpectedSidebarContentType(pathname: string) {
+	if (pathname.startsWith('/fiction/')) return 'fiction';
 	if (pathname.startsWith('/notes/')) return 'notes';
 	if (pathname.startsWith('/essays/')) return 'essays';
 	if (pathname.startsWith('/posts/') || pathname.startsWith('/passage/')) return 'posts';
 	return 'all';
+}
+
+function syncTocWrapperVisibility() {
+	const toc = document.getElementById('toc');
+	const tocWrapper = document.getElementById('toc-wrapper');
+	const rightSidebarContent = document.getElementById('right-sidebar-content');
+	if (!toc || !tocWrapper) return;
+
+	const hasToc = toc.getAttribute('data-has-toc') === 'true';
+	tocWrapper.classList.toggle('hidden', !hasToc);
+	tocWrapper.setAttribute('tabindex', hasToc ? '0' : '-1');
+	if (hasToc) {
+		tocWrapper.removeAttribute('aria-hidden');
+	} else {
+		tocWrapper.setAttribute('aria-hidden', 'true');
+	}
+	rightSidebarContent?.classList.toggle('h-[calc(100dvh-6.5rem)]', hasToc);
+}
+
+function syncMobileLayoutOrder(pathname: string) {
+	const isHome = pathsEqual(pathname, url('/'));
+	const sidebar = document.getElementById('sidebar');
+	const mainContainer = document.getElementById('swup-container');
+	const mobileFooter = document.getElementById('mobile-footer');
+
+	sidebar?.classList.toggle('order-2', !isHome);
+	sidebar?.classList.toggle('lg:order-none', !isHome);
+	mainContainer?.classList.toggle('order-1', !isHome);
+	mainContainer?.classList.toggle('lg:order-none', !isHome);
+	mobileFooter?.classList.toggle('order-3', !isHome);
+}
+
+function syncSidebarFromDocument(incomingDoc: Document | null | undefined, pathname: string): boolean {
+	if (!incomingDoc) return false;
+	const sidebar = document.getElementById('sidebar');
+	const incomingSidebar = incomingDoc.querySelector('#sidebar');
+	if (!sidebar || !incomingSidebar) return false;
+
+	const expected = incomingSidebar.getAttribute('data-content-type') || getExpectedSidebarContentType(pathname);
+	const current = sidebar.getAttribute('data-content-type') || 'posts';
+	if (current === expected) {
+		// Still sync active tag states if tags widget HTML differs (e.g. essays/fiction active tags)
+		replaceSidebarWidgetIfChanged(sidebar, incomingSidebar, 'tags');
+		return true;
+	}
+
+	replaceSidebarWidgetIfChanged(sidebar, incomingSidebar, 'categories');
+	replaceSidebarWidgetIfChanged(sidebar, incomingSidebar, 'tags');
+	ensureSidebarWidgetOrder(sidebar);
+	sidebar.setAttribute('data-content-type', expected);
+	return true;
 }
 
 function replaceSidebarWidgetIfChanged(
@@ -839,8 +947,18 @@ const setup = () => {
 			navbar.classList.add('navbar-hidden')
 		}
 	})
-	window.swup.hooks.on('content:replace', initCustomScrollbar)
+	window.swup.hooks.on('content:replace', (visit: { to?: { url?: string; document?: Document } }) => {
+		initCustomScrollbar();
+		syncTocWrapperVisibility();
+		const targetPath = visit?.to?.url
+			? new URL(visit.to.url, window.location.origin).pathname
+			: window.location.pathname;
+		syncMobileLayoutOrder(targetPath);
+		syncSidebarFromDocument(visit?.to?.document, targetPath);
+	})
 	window.swup.hooks.on('visit:start', (visit: {to: {url: string}, from?: {url: string}}) => {
+		document.documentElement.classList.add('swup-navigated');
+		clearSearchLocate();
 		const toPathname = new URL(visit.to.url, window.location.origin).pathname;
 		const fromPathname = visit.from?.url
 			? new URL(visit.from.url, window.location.origin).pathname
@@ -857,13 +975,6 @@ const setup = () => {
 		if (fromLeftType !== toLeftType) {
 			outSelectors.push('#sidebar-widgets');
 			inSelectors.push('#sidebar-widgets');
-		}
-
-		const fromRightMode = document.getElementById('toc-wrapper') ? 'toc' : getRightSidebarMode(fromPathname);
-		const toRightMode = getRightSidebarMode(toPathname);
-		if (fromRightMode !== toRightMode) {
-			if (fromRightMode === 'toc') outSelectors.push('#toc-wrapper');
-			if (toRightMode === 'toc') inSelectors.push('#toc-wrapper');
 		}
 
 		hasSidebarNavigationTransition = outSelectors.length > 0 || inSelectors.length > 0;
@@ -896,6 +1007,7 @@ const setup = () => {
 		}
 	});
 	window.swup.hooks.on('page:view', async () => {
+		syncTocWrapperVisibility();
 		const shouldRunSidebarAnimation = hasSidebarNavigationTransition;
 		if (shouldRunSidebarAnimation) {
 			await syncSidebarIfNeeded();
@@ -918,6 +1030,7 @@ const setup = () => {
 			syncSidebarIfNeeded()
 		}
 		applyEssayIndexTagFilter();
+		runPendingSearchLocate();
 	});
 	window.swup.hooks.on('visit:end', (_visit: {to: {url: string}}) => {
 		setTimeout(() => {

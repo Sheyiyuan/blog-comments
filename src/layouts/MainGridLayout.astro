@@ -141,33 +141,42 @@ const isHomePage = pathsEqual(Astro.url.pathname, url("/"));
                 activeTags={activeTags}
             ></SideBar>
 
-            <main id="swup-container" class:list={["transition-swup-fade overflow-hidden min-w-0", { "order-1 lg:order-none": !isHomePage }]}>
-                <div id="content-wrapper">
-                    <!-- the overflow-hidden here prevent long text break the layout-->
-                    <!-- make id different from windows.swup global property -->
-                    <slot></slot>
-                    <div class="footer onload-animation hidden lg:block">
-                        <Footer></Footer>
+            <main id="swup-container" class:list={["overflow-hidden min-w-0", { "order-1 lg:order-none": !isHomePage }]}>
+                <div id="swup-content" class="transition-swup-fade">
+                    <div id="content-wrapper">
+                        <!-- the overflow-hidden here prevent long text break the layout-->
+                        <!-- make id different from windows.swup global property -->
+                        <slot></slot>
                     </div>
+                </div>
+                <div class="footer onload-animation hidden lg:block">
+                    <Footer></Footer>
                 </div>
             </main>
 
             <aside id="right-sidebar" class="hidden lg:block">
                 <div id="right-sidebar-content" class:list={["sticky top-[5.5rem] flex flex-col gap-4", { "h-[calc(100dvh-6.5rem)]": hasRightToc }]}>
-                    {hasRightToc ? (
-                        <div id="toc-wrapper" class="toc-scroll min-h-0 flex-1 overflow-y-auto overscroll-y-contain" tabindex="0" aria-label="目录">
-                            <div id="toc" class="w-full">
-                                <TOC headings={headings}></TOC>
-                            </div>
+                    <div
+                        id="toc-wrapper"
+                        class:list={[
+                            "toc-scroll min-h-0 flex-1 overflow-y-auto overscroll-y-contain",
+                            { hidden: !hasRightToc },
+                        ]}
+                        tabindex={hasRightToc ? "0" : "-1"}
+                        aria-label="目录"
+                        aria-hidden={!hasRightToc ? "true" : undefined}
+                    >
+                        <div id="toc" class="w-full" data-has-toc={hasRightToc ? "true" : "false"}>
+                            {hasRightToc && <TOC headings={headings}></TOC>}
                         </div>
-                    ) : null}
+                    </div>
                     <div class="shrink-0">
                         <SiteStats runtimeDays={runtimeDays} postsCount={postsCount} notesCount={notesCount} essaysCount={essaysCount}></SiteStats>
                     </div>
                 </div>
             </aside>
 
-            <div class:list={["footer onload-animation block lg:hidden", { "order-3": !isHomePage }]}>
+            <div id="mobile-footer" class:list={["footer onload-animation block lg:hidden", { "order-3": !isHomePage }]}>
                 <Footer></Footer>
             </div>
         </div>
