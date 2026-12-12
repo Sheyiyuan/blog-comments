@@ -25,7 +25,7 @@ sponsor: true
 
 最近搞了一台新的服务器，打算尝试一下红帽系的发行版，在查了一些资料之后，选择了 Rocky Linux。
 
-### SSH登陆安全设置
+### SSH 登录安全设置
 #### 创建普通用户
 拿到服务器的第一件事就是创建一个非 root 用户。
 
@@ -40,7 +40,7 @@ passwd syy
 # 将用户添加到 wheel 组给予管理员权限
 usermod -aG wheel syy
 
-# 登陆到新用户
+# 登录到新用户
 su syy
 cd ~
 ```
