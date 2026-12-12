@@ -1,4 +1,5 @@
 <script lang="ts">
+import Icon from "@iconify/svelte";
 import { onMount } from "svelte";
 
 import I18nKey from "../i18n/i18nKey";
@@ -8,21 +9,80 @@ import {
 	type ArchiveListItem,
 	filterArchiveItems,
 } from "../utils/archive-list";
+import {
+	buildFilterHref,
+	emptySelection,
+	type FilterSelection,
+	parseFilterQuery,
+	withoutKind,
+	withToggledCategory,
+	withToggledTag,
+	withToggledUncategorized,
+} from "../utils/filter-core";
+import { getArchiveKindLabel } from "../utils/filter-labels";
+import { navigateSite } from "../utils/navigate";
+import { url } from "../utils/url-utils";
 
 export let sortedPosts: ArchiveListItem[] = [];
 
-let tags: string[] = [];
-let categories: string[] = [];
-let uncategorized: string | null = null;
+let selection: FilterSelection = emptySelection();
 
 type Post = ArchiveListItem;
 
 const kindLabel: Record<ArchiveKind, string> = {
-	post: i18n(I18nKey.passage),
-	note: i18n(I18nKey.notes),
-	essay: i18n(I18nKey.essays),
-	fiction: i18n(I18nKey.fiction),
+	post: getArchiveKindLabel("post"),
+	note: getArchiveKindLabel("note"),
+	essay: getArchiveKindLabel("essay"),
+	fiction: getArchiveKindLabel("fiction"),
 };
+
+interface ActiveChip {
+	key: string;
+	prefix: string;
+	label: string;
+	next: FilterSelection;
+}
+
+function buildActiveChips(sel: FilterSelection): ActiveChip[] {
+	const chips: ActiveChip[] = [];
+	for (const kind of sel.kinds) {
+		chips.push({
+			key: `type:${kind}`,
+			prefix: "范围",
+			label: getArchiveKindLabel(kind),
+			next: withoutKind(sel, kind),
+		});
+	}
+	for (const category of sel.categories) {
+		chips.push({
+			key: `category:${category}`,
+			prefix: i18n(I18nKey.categories),
+			label: category,
+			next: withToggledCategory(sel, category),
+		});
+	}
+	if (sel.uncategorized) {
+		chips.push({
+			key: "uncategorized",
+			prefix: i18n(I18nKey.categories),
+			label: i18n(I18nKey.uncategorized),
+			next: withToggledUncategorized(sel),
+		});
+	}
+	for (const tag of sel.tags) {
+		chips.push({
+			key: `tag:${tag}`,
+			prefix: i18n(I18nKey.tags),
+			label: tag,
+			next: withToggledTag(sel, tag),
+		});
+	}
+	return chips;
+}
+
+function navigateTo(next: FilterSelection) {
+	navigateSite(url(buildFilterHref("all", next)));
+}
 
 interface Group {
 	year: number;
@@ -30,6 +90,9 @@ interface Group {
 }
 
 let groups: Group[] = [];
+
+$: activeChips = buildActiveChips(selection);
+$: total = groups.reduce((sum, group) => sum + group.posts.length, 0);
 
 function formatDate(date: Date) {
 	const month = (date.getMonth() + 1).toString().padStart(2, "0");
@@ -47,16 +110,9 @@ function formatTag(tagList: string[]) {
 }
 
 onMount(async () => {
-	const params = new URLSearchParams(window.location.search);
-	tags = params.has("tag") ? params.getAll("tag") : [];
-	categories = params.has("category") ? params.getAll("category") : [];
-	uncategorized = params.get("uncategorized");
+	selection = parseFilterQuery(window.location.search);
 
-	let filteredPosts: Post[] = filterArchiveItems(sortedPosts, {
-		tags,
-		categories,
-		uncategorized: Boolean(uncategorized),
-	});
+	let filteredPosts: Post[] = filterArchiveItems(sortedPosts, selection);
 
 	const grouped = filteredPosts.reduce(
 		(acc, post) => {
@@ -89,6 +145,35 @@ onMount(async () => {
 </script>
 
 <div class="card-base onload-animation px-8 py-6" style="animation-delay: var(--content-delay);">
+    {#if activeChips.length > 0}
+        <div class="flex flex-wrap items-center gap-2 pb-4 mb-2 border-b border-dashed border-[var(--line-divider)]">
+            <span class="text-sm text-50">当前筛选</span>
+            {#each activeChips as chip (chip.key)}
+                <button
+                    type="button"
+                    aria-label={`移除筛选 ${chip.prefix}：${chip.label}`}
+                    on:click={() => navigateTo(chip.next)}
+                    class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-sm cursor-pointer transition
+                        bg-[var(--btn-regular-bg)] hover:bg-[var(--btn-regular-bg-hover)] active:bg-[var(--btn-regular-bg-active)]
+                        text-[var(--btn-content)] dark:text-white/80"
+                >
+                    <span class="opacity-60">{chip.prefix}</span>
+                    <span class="font-medium">{chip.label}</span>
+                    <Icon icon="material-symbols:close-rounded" class="text-base opacity-70" />
+                </button>
+            {/each}
+            <button
+                type="button"
+                on:click={() => navigateTo(emptySelection())}
+                class="text-sm font-medium px-2 py-1 rounded-lg cursor-pointer text-[var(--primary)] hover:bg-[var(--btn-plain-bg-hover)] transition"
+            >
+                清除全部
+            </button>
+            <span class="ml-auto text-sm text-50">
+                共 <b class="text-[var(--primary)] tabular-nums">{total}</b> 篇
+            </span>
+        </div>
+    {/if}
     {#if groups.length === 0}
         <div class="flex flex-col items-center justify-center gap-3 py-8 text-center">
             <img src="/icons/32.webp" alt="放大镜搜索" width="80" height="80" class="w-20 h-20 object-contain select-none" />

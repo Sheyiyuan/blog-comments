@@ -360,3 +360,23 @@ mark.search-locate-mark-active {
     background-color: var(--btn-plain-bg-active);
 }
 
+
+/* Sidebar category/tag chips (shared by the sidebar widgets and the filter panel) */
+.filter-chip {
+    transition: background-color 150ms ease, outline-color 150ms ease;
+}
+
+.filter-chip[data-selected="true"],
+.filter-chip[data-current="true"] {
+    outline: 2px solid var(--primary);
+    background-color: var(--btn-regular-bg-hover);
+}
+
+.filter-chip-count {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    line-height: 1;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary);
+}

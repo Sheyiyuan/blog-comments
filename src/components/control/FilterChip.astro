@@ -1,0 +1,29 @@
+---
+interface Props {
+	href: string;
+	/** What clicking toggles inside a selection. */
+	kind: "tag" | "category" | "uncategorized";
+	value: string;
+	scope: string;
+	label: string;
+	/** Shown as a theme-colored number after the name. Omit for a clean chip. */
+	count?: number;
+	/** Server-known highlight (e.g. the tags of the essay being read). */
+	current?: boolean;
+}
+const { href, kind, value, scope, label, count, current = false } = Astro.props;
+---
+<a
+	href={href}
+	aria-label={label}
+	data-filter-chip
+	data-filter-kind={kind}
+	data-filter-value={value}
+	data-filter-scope={scope}
+	data-current={current ? "true" : undefined}
+	aria-current={current ? "true" : undefined}
+	class="filter-chip btn-regular min-h-8 h-auto text-sm px-3 py-1 rounded-lg max-w-full min-w-0 gap-1.5"
+>
+	<span class="min-w-0 whitespace-normal break-words [overflow-wrap:anywhere]"><slot /></span>
+	{count !== undefined && <span class="filter-chip-count">{count}</span>}
+</a>

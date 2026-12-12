@@ -714,7 +714,7 @@ function applyEssayIndexTagFilter() {
 		} catch {
 			own = [];
 		}
-		const match = own.some((tag) => tags.includes(tag));
+		const match = tags.every((tag) => own.includes(tag));
 		card.classList.toggle("hidden", !match);
 		if (match) shown += 1;
 	});
@@ -790,6 +790,14 @@ function syncSidebarFromDocument(incomingDoc: Document | null | undefined, pathn
 	return true;
 }
 
+/* Attributes the filter panel toggles at runtime; they must not make a widget look "changed". */
+function stableWidgetHtml(el: Element) {
+	return el.outerHTML.replace(
+		/\s(?:data-selected|aria-expanded|aria-current)="[^"]*"/g,
+		'',
+	);
+}
+
 function replaceSidebarWidgetIfChanged(
 	currentSidebar: HTMLElement,
 	incomingSidebar: Element,
@@ -826,7 +834,7 @@ function replaceSidebarWidgetIfChanged(
 		return;
 	}
 
-	if (currentWidget && incomingWidget && currentWidget.outerHTML !== incomingWidget.outerHTML) {
+	if (currentWidget && incomingWidget && stableWidgetHtml(currentWidget) !== stableWidgetHtml(incomingWidget)) {
 		currentWidget.replaceWith(incomingWidget.cloneNode(true));
 	}
 }
@@ -899,6 +907,8 @@ const setup = () => {
 				|| /%[89A-Fa-f][0-9A-Fa-f]/.test(rawHref);
 			if (!rawHref.startsWith('/') || !isNonAscii) return;
 			if (a.closest('[data-no-swup]')) return;
+			// filter chips toggle inside the current selection (handled in FilterPanel)
+			if (a.closest('[data-filter-chip]')) return;
 			const resolved = a.href;
 			if (!resolved || resolved === window.location.href) return;
 			try {

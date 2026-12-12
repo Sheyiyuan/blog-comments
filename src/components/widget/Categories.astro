@@ -1,12 +1,18 @@
 ---
+import { Icon } from "astro-icon/components";
 import I18nKey from "../../i18n/i18nKey";
 import { i18n } from "../../i18n/translation";
 import { getCategoryList } from "../../utils/content-utils";
-import ButtonLink from "../control/ButtonLink.astro";
+import {
+	buildFilterHref,
+	emptySelection,
+	type FilterScope,
+} from "../../utils/filter-core";
+import { url } from "../../utils/url-utils";
+import FilterChip from "../control/FilterChip.astro";
 import WidgetLayout from "./WidgetLayout.astro";
 
-const COLLAPSED_HEIGHT = "7.5rem";
-const COLLAPSE_THRESHOLD = 5;
+const VISIBLE_LIMIT = 8;
 
 interface Props {
 	class?: string;
@@ -16,21 +22,54 @@ interface Props {
 const className = Astro.props.class;
 const style = Astro.props.style;
 const contentType = Astro.props.contentType ?? "posts";
+const scope: FilterScope = contentType;
 
 const categories = await getCategoryList(contentType);
-const isCollapsed = categories.length >= COLLAPSE_THRESHOLD;
+const uncategorizedLabel = i18n(I18nKey.uncategorized);
+// Most used first; the sort is stable so ties keep the alphabetical order.
+const sorted = [...categories].sort((a, b) => b.count - a.count);
+const visible = sorted.slice(0, VISIBLE_LIMIT);
+const hiddenCount = sorted.length - visible.length;
 ---
 
-<WidgetLayout name={i18n(I18nKey.categories)} id="categories" isCollapsed={isCollapsed} canCollapse={true} collapsedHeight={COLLAPSED_HEIGHT}
+<WidgetLayout name={i18n(I18nKey.categories)} id="categories" isCollapsed={false} canCollapse={false}
                 class={className} style={style}
 >
-    {categories.map((c) =>
-        <ButtonLink
-            url={c.url}
-            badge={String(c.count)}
-            label={`View all posts in the ${c.name.trim()} category`}
+    <div class="flex gap-2 flex-wrap">
+        {visible.map((c) => {
+            const name = c.name.trim();
+            const isUncategorized = name === uncategorizedLabel;
+            const selection = isUncategorized
+                ? { ...emptySelection(), uncategorized: true }
+                : { ...emptySelection(), categories: [name] };
+            return (
+                <FilterChip
+                    href={url(buildFilterHref(scope, selection))}
+                    kind={isUncategorized ? "uncategorized" : "category"}
+                    value={name}
+                    scope={scope}
+                    count={c.count}
+                    label={`View all posts in the ${name} category`}
+                >
+                    {name}
+                </FilterChip>
+            );
+        })}
+    </div>
+    {hiddenCount > 0 && (
+        <button
+            type="button"
+            data-filter-open
+            data-filter-scope={scope}
+            data-filter-focus="categories"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            class="btn-plain rounded-lg w-full h-9 mt-2"
         >
-            {c.name.trim()}
-        </ButtonLink>
+            <span class="text-[var(--primary)] flex items-center justify-center gap-2 -translate-x-2">
+                <Icon name="material-symbols:more-horiz" class="text-[1.75rem]" />
+                {i18n(I18nKey.more)} (+{hiddenCount})
+            </span>
+        </button>
     )}
 </WidgetLayout>

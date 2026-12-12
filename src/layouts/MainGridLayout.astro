@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BackToTop from "@components/control/BackToTop.astro";
+import FilterPanel from "@components/FilterPanel.svelte";
 import Footer from "@components/Footer.astro";
 import Navbar from "@components/Navbar.astro";
 import SideBar from "@components/widget/SideBar.astro";
@@ -184,4 +185,7 @@ const isHomePage = pathsEqual(Astro.url.pathname, url("/"));
         <BackToTop></BackToTop>
     </div>
 </div>
+
+<!-- Lives outside the Swup containers so it survives page transitions -->
+<FilterPanel client:idle />
 </Layout>

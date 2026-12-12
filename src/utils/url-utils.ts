@@ -1,5 +1,10 @@
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
+import {
+	buildFilterHref,
+	emptySelection,
+	type FilterScope,
+} from "./filter-core.ts";
 
 export function pathsEqual(path1: string, path2: string) {
 	const normalizedPath1 = path1.replace(/^\/|\/$/g, "").toLowerCase();
@@ -37,20 +42,46 @@ export function getFictionChapterUrl(
 
 export function getTagUrl(tag: string, basePath = "/archive/"): string {
 	if (!tag) return url(basePath);
-	return url(`${basePath}?tag=${encodeURIComponent(tag.trim())}`);
+	return url(
+		buildFilterHref(scopeForBasePath(basePath), {
+			...emptySelection(),
+			tags: [tag.trim()],
+		}),
+	);
 }
 
 export function getCategoryUrl(
 	category: string | null,
 	basePath = "/archive/",
 ): string {
+	const scope = scopeForBasePath(basePath);
 	if (
 		!category ||
 		category.trim() === "" ||
 		category.trim().toLowerCase() === i18n(I18nKey.uncategorized).toLowerCase()
 	)
-		return url(`${basePath}?uncategorized=true`);
-	return url(`${basePath}?category=${encodeURIComponent(category.trim())}`);
+		return url(
+			buildFilterHref(scope, { ...emptySelection(), uncategorized: true }),
+		);
+	return url(
+		buildFilterHref(scope, {
+			...emptySelection(),
+			categories: [category.trim()],
+		}),
+	);
+}
+
+/**
+ * Filter links used to point at each section's own list page. Notes and
+ * passage lists are static paginated pages that cannot filter, so notes now
+ * resolve to the archive with a `type` scope instead.
+ */
+function scopeForBasePath(basePath: string): FilterScope {
+	const normalized = basePath.replace(/\/+$/, "");
+	if (normalized === "/notes") return "notes";
+	if (normalized === "/essays") return "essays";
+	if (normalized === "/fiction") return "fiction";
+	return "all";
 }
 
 export function getDir(path: string): string {

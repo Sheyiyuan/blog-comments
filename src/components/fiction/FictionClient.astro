@@ -89,7 +89,9 @@ import { FICTION_PROGRESS_PREFIX } from "../../utils/fiction-utils";
 				}
 				const hit =
 					wanted.length === 0 ||
-					tags.some((tag) => wanted.includes(String(tag).trim()));
+					wanted.every((tag) =>
+						tags.some((own) => String(own).trim() === tag),
+					);
 				book.hidden = !hit;
 				if (hit) shown += 1;
 			});

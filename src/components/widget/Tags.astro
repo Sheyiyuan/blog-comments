@@ -1,13 +1,18 @@
 ---
-
+import { Icon } from "astro-icon/components";
 import I18nKey from "../../i18n/i18nKey";
 import { i18n } from "../../i18n/translation";
 import { getTagList } from "../../utils/content-utils";
-import { getTagUrl } from "../../utils/url-utils";
-import ButtonTag from "../control/ButtonTag.astro";
+import {
+	buildFilterHref,
+	emptySelection,
+	type FilterScope,
+} from "../../utils/filter-core";
+import { url } from "../../utils/url-utils";
+import FilterChip from "../control/FilterChip.astro";
 import WidgetLayout from "./WidgetLayout.astro";
 
-const COLLAPSED_HEIGHT = "7.5rem";
+const VISIBLE_LIMIT = 14;
 
 interface Props {
 	class?: string;
@@ -18,39 +23,61 @@ interface Props {
 const className = Astro.props.class;
 const style = Astro.props.style;
 const contentType = Astro.props.contentType ?? "posts";
+const scope: FilterScope = contentType;
 const activeTags = new Set(
 	(Astro.props.activeTags ?? []).map((tag) => tag.trim()).filter(Boolean),
 );
 const isEssaySection = contentType === "essays";
-const widgetName = i18n(I18nKey.tags);
 
 const tags = await getTagList(contentType);
-const isCollapsed = tags.length >= 20;
-const listBasePath =
-	contentType === "notes"
-		? "/notes/"
-		: contentType === "essays"
-			? "/essays/"
-			: contentType === "fiction"
-				? "/fiction/"
-				: "/archive/";
+// Most used first; the sort is stable so ties keep the alphabetical order.
+const sorted = [...tags].sort((a, b) => b.count - a.count);
+const top = sorted.slice(0, VISIBLE_LIMIT);
+// Tags of the page being read stay visible even when they are rare.
+const pinned = sorted.filter(
+	(tag) => activeTags.has(tag.name.trim()) && !top.includes(tag),
+);
+const visible = [...top, ...pinned];
+const hiddenCount = sorted.length - visible.length;
 ---
-<WidgetLayout name={widgetName} id="tags" isCollapsed={isCollapsed} canCollapse={true} collapsedHeight={COLLAPSED_HEIGHT} class={className} style={style}>
+<WidgetLayout name={i18n(I18nKey.tags)} id="tags" isCollapsed={false} canCollapse={false} class={className} style={style}>
     {isEssaySection && activeTags.size > 0 && (
         <p class="text-xs text-50 mb-3 leading-relaxed">{i18n(I18nKey.essayTagsHint)}</p>
     )}
     <div class="flex gap-2 flex-wrap">
-        {tags.map(t => {
+        {visible.map((t) => {
             const name = t.name.trim();
-            const current = activeTags.has(name);
             const label = isEssaySection
                 ? `查看带有「${name}」标签的全部随笔`
                 : `View all posts with the ${name} tag`;
             return (
-            <ButtonTag href={getTagUrl(name, listBasePath)} label={label} current={current}>
-                {name}
-            </ButtonTag>
+                <FilterChip
+                    href={url(buildFilterHref(scope, { ...emptySelection(), tags: [name] }))}
+                    kind="tag"
+                    value={name}
+                    scope={scope}
+                    label={label}
+                    current={activeTags.has(name)}
+                >
+                    {name}
+                </FilterChip>
             );
         })}
     </div>
+    {sorted.length > 0 && (
+        <button
+            type="button"
+            data-filter-open
+            data-filter-scope={scope}
+            data-filter-focus="tags"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            class="btn-plain rounded-lg w-full h-9 mt-2"
+        >
+            <span class="text-[var(--primary)] flex items-center justify-center gap-2 -translate-x-2">
+                <Icon name="material-symbols:more-horiz" class="text-[1.75rem]" />
+                {hiddenCount > 0 ? `${i18n(I18nKey.more)} (+${hiddenCount})` : "组合筛选"}
+            </span>
+        </button>
+    )}
 </WidgetLayout>
