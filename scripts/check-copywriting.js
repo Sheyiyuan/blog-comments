@@ -350,6 +350,7 @@ function checkFile(filePath, mode) {
 		if (/^>?\s*\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/.test(stripped))
 			continue;
 		if (stripped.startsWith(":::")) continue;
+		if (/^::[a-zA-Z]/.test(stripped)) continue;
 		if (/^\|?[\s:-]+\|[\s|:-]*$/.test(stripped)) continue;
 
 		const noCode = rawLine.replace(/`[^`]+`/g, "");
