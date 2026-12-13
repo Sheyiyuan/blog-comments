@@ -1,6 +1,8 @@
 <script lang="ts">
 import { onMount } from "svelte";
 
+export let standalone = false;
+
 const COOKIE_NAME = "shy_daily_fortune_id";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365 * 5;
 
@@ -66,7 +68,7 @@ const fortuneTiers: FortuneTier[] = [
 let fortuneValue: number | null = null;
 let fortuneTitle = "";
 let fortuneDescription = "";
-let fortuneSticker = "/icons/31.webp";
+let fortuneSticker = "/icons/hanpai-d20.webp";
 let dateLabel = "";
 let revealed = false;
 
@@ -142,15 +144,8 @@ function resolveFortune(score: number): FortuneTier {
 	);
 }
 
-function revealFortune() {
-	if (fortuneValue === null) {
-		return;
-	}
-
-	revealed = true;
-}
-
-onMount(() => {
+function ensureFortuneComputed() {
+	if (fortuneValue !== null) return;
 	const today = new Date();
 	const dateKey = getDateKey(today);
 	dateLabel = getDateLabel(today);
@@ -163,15 +158,24 @@ onMount(() => {
 	fortuneTitle = fortune.title;
 	fortuneDescription = fortune.description;
 	fortuneSticker = fortune.sticker;
+}
+
+function revealFortune() {
+	ensureFortuneComputed();
+	revealed = true;
+}
+
+onMount(() => {
+	ensureFortuneComputed();
 });
 </script>
 
-<div class="daily-fortune-card">
+<div class="daily-fortune-card text-90" class:is-standalone={standalone}>
 	<div class="daily-fortune-head">
 		<div class="daily-fortune-head-main">
 			<img
-				src="/icons/31.webp"
-				alt="掷骰子"
+				src="/icons/hanpai-d20.webp"
+				alt="半拍掷骰子"
 				width="56"
 				height="56"
 				class="daily-fortune-head-sticker"
@@ -214,6 +218,14 @@ onMount(() => {
 		border: 1px solid rgba(128, 128, 128, 0.2);
 		border-radius: 12px;
 		background: rgba(128, 128, 128, 0.03);
+	}
+
+	.daily-fortune-card.is-standalone {
+		margin: 0;
+		padding: 0;
+		border: none;
+		border-radius: 0;
+		background: transparent;
 	}
 
 	.daily-fortune-head {
