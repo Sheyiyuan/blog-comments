@@ -8,7 +8,7 @@ import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedEssays, getSortedPosts } from "@utils/content-utils";
 import { getPostUrlBySlug, url } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
-import { homePageConfig } from "@/config";
+import { homePageConfig, siteConfig } from "@/config";
 import { HomeSectionPreset } from "@/types/config";
 
 type GalleryImage = { src: string; alt?: string };
@@ -47,6 +47,69 @@ const interval = 50;
 ---
 
 <MainGridLayout sidebarContentType="all">
+	{homePageConfig.introAnimation && (
+		<>
+			<div
+				id="home-intro-curtain"
+				class="home-intro-curtain fixed inset-0 z-[80] hidden items-center justify-center cursor-pointer select-none"
+				role="presentation"
+				aria-hidden="true"
+				title="点击跳过"
+			>
+				<div class="home-intro-inner flex flex-col items-center gap-3 px-6 text-center">
+					<div
+						class="home-intro-signature w-28 h-28 md:w-36 md:h-36"
+						style={`--sig-url: url('${url("/images/signature.svg")}');`}
+					></div>
+					<div class="home-intro-title text-lg md:text-xl font-bold tracking-[0.2em] text-90">
+						{siteConfig.title}
+					</div>
+					{siteConfig.subtitle && (
+						<div class="home-intro-subtitle text-xs md:text-sm tracking-wider text-50">
+							{siteConfig.subtitle}
+						</div>
+					)}
+				</div>
+			</div>
+			<script is:inline>
+				(() => {
+					const curtain = document.getElementById('home-intro-curtain');
+					if (!curtain) return;
+					const KEY = 'shy_home_intro_seen';
+					let alreadySeen = false;
+					try {
+						alreadySeen = sessionStorage.getItem(KEY) === '1';
+					} catch {}
+					const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+					const viaSwup = document.documentElement.classList.contains('swup-navigated');
+					if (alreadySeen || reduced || viaSwup) {
+						curtain.remove();
+						return;
+					}
+					try {
+						sessionStorage.setItem(KEY, '1');
+					} catch {}
+
+					curtain.classList.remove('hidden');
+					curtain.classList.add('flex', 'is-playing');
+
+					let closed = false;
+					const dismiss = () => {
+						if (closed) return;
+						closed = true;
+						curtain.classList.add('is-leaving');
+						window.setTimeout(() => {
+							curtain.remove();
+						}, 380);
+					};
+
+					curtain.addEventListener('click', dismiss, { once: true });
+					window.addEventListener('keydown', dismiss, { once: true });
+					window.setTimeout(dismiss, 1050);
+				})();
+			</script>
+		</>
+	)}
 	    <div class="flex flex-col gap-4 mb-4">
 	        <!-- 旅人营地欢迎卡片 -->
 	        <section
@@ -262,5 +325,75 @@ const interval = 50;
 		mask-size: contain;
 		-webkit-mask-position: right top;
 		mask-position: right top;
+	}
+
+	.home-intro-curtain {
+		background: color-mix(in oklch, var(--page-bg) 82%, transparent);
+		-webkit-backdrop-filter: blur(22px);
+		backdrop-filter: blur(22px);
+		opacity: 1;
+		transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1), transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.home-intro-curtain.is-leaving {
+		opacity: 0;
+		transform: translateY(-10px);
+		pointer-events: none;
+	}
+
+	.home-intro-signature {
+		background-color: var(--primary);
+		-webkit-mask-image: var(--sig-url);
+		mask-image: var(--sig-url);
+		-webkit-mask-repeat: no-repeat;
+		mask-repeat: no-repeat;
+		-webkit-mask-size: contain;
+		mask-size: contain;
+		-webkit-mask-position: center;
+		mask-position: center;
+		clip-path: inset(0 100% 0 0);
+		opacity: 0;
+	}
+
+	.home-intro-curtain.is-playing .home-intro-signature {
+		animation: intro-sig-reveal 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+	}
+
+	.home-intro-title,
+	.home-intro-subtitle {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+
+	.home-intro-curtain.is-playing .home-intro-title {
+		animation: intro-text-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 240ms forwards;
+	}
+
+	.home-intro-curtain.is-playing .home-intro-subtitle {
+		animation: intro-text-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 340ms forwards;
+	}
+
+	@keyframes intro-sig-reveal {
+		0% {
+			clip-path: inset(0 100% 0 0);
+			opacity: 0.25;
+			transform: scale(0.96);
+		}
+		100% {
+			clip-path: inset(0 0 0 0);
+			opacity: 1;
+			transform: scale(1);
+		}
+	}
+
+	@keyframes intro-text-in {
+		0% {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+		100% {
+			opacity: 1;
+			transform: translateY(0);
+		}
 	}
 </style>

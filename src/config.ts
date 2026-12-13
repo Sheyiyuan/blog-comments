@@ -152,6 +152,8 @@ export const navBarConfig: NavBarConfig = {
  */
 export const homePageConfig = {
 	sections: [HomeSectionPreset.Essays, HomeSectionPreset.Posts],
+	/** 首次访问首页时的轻量电子签名开场动画（单次会话仅播一次，可一键关闭） */
+	introAnimation: true,
 	recentEssays: {
 		count: 4,
 	},
