@@ -27,7 +27,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install pnpm (npm mirror)
         shell: bash
@@ -62,6 +62,12 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Check & Test
+        run: |
+          set -euo pipefail
+          pnpm check
+          pnpm test
 
       - name: Build (CN)
         env:

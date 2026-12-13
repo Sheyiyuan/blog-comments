@@ -37,7 +37,7 @@ export async function GET(context: APIContext) {
 		getFictionWorks(),
 	]);
 
-	const site = context.site ?? "https://fuwari.vercel.app";
+	const site = context.site ?? "https://blog.sheyiyuan.com/";
 	const absoluteUrl = (pathname: string) => new URL(pathname, site).href;
 	const feedUrl = absoluteUrl(url("rss.xml"));
 
@@ -67,7 +67,7 @@ export async function GET(context: APIContext) {
 				title: note.data.title,
 				pubDate: note.data.published,
 				description: note.data.description || "",
-				categories: ["笔记"],
+				categories: itemCategories("笔记", note.data.category),
 				link,
 				content: await renderRssContent({
 					entry: note,
