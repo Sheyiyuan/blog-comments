@@ -89,22 +89,20 @@ const galleryBasePath = path.join(
 			hover:text-[var(--primary)] dark:hover:text-[var(--primary)]
 			active:text-[var(--title-active)] dark:active:text-[var(--title-active)]"
 			>
-				<span class="inline-flex items-center gap-2 align-middle">
-					{isPinned && (
-						<span class="inline-flex items-center rounded-md px-2 py-0.5 text-lg md:text-xl leading-none font-semibold bg-[var(--primary)]/10 text-[var(--primary)]">
-							<Icon name="material-symbols:keep-rounded" class="mr-1 text-base"></Icon>
-							{i18n(I18nKey.pinned)}
-						</span>
-					)}
-					<span>{manualTitle}</span>
-				</span>
+				{isPinned && (
+					<span class="inline-flex items-center align-middle shrink-0 whitespace-nowrap rounded-md px-2 py-1 mr-2 -translate-y-0.5 text-sm leading-none font-semibold bg-[var(--btn-regular-bg)] text-[var(--primary)]">
+						<Icon name="material-symbols:keep-rounded" aria-hidden="true" class="mr-1 text-base shrink-0"></Icon>
+						{i18n(I18nKey.pinned)}
+					</span>
+				)}
+				<span class="align-middle">{manualTitle}</span>
 			</a>
 		) : (
 			<>
 				{isPinned && (
 					<div class="mb-2">
-						<span class="inline-flex items-center rounded-md px-2 py-0.5 text-lg leading-none font-semibold bg-[var(--primary)]/10 text-[var(--primary)]">
-							<Icon name="material-symbols:keep-rounded" class="mr-1 text-base"></Icon>
+						<span class="inline-flex items-center shrink-0 whitespace-nowrap rounded-md px-2 py-1 text-sm leading-none font-semibold bg-[var(--btn-regular-bg)] text-[var(--primary)]">
+							<Icon name="material-symbols:keep-rounded" aria-hidden="true" class="mr-1 text-base shrink-0"></Icon>
 							{i18n(I18nKey.pinned)}
 						</span>
 					</div>

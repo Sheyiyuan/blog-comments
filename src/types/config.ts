@@ -32,16 +32,6 @@ export type SiteConfig = {
 		hue: number;
 		fixed: boolean;
 	};
-	banner: {
-		enable: boolean;
-		src: string;
-		position?: "top" | "center" | "bottom";
-		credit: {
-			enable: boolean;
-			text: string;
-			url?: string;
-		};
-	};
 	toc: {
 		enable: boolean;
 		depth: 1 | 2 | 3;
@@ -91,6 +81,13 @@ export type SiteConfig = {
 		snapBottom?: boolean;
 		/** 自定义模型 JSON URL（留空使用内置 Q 版角色） */
 		src?: string;
+	};
+
+	/** 纯净背景模式（空屏赏图）配置 */
+	zenBg?: {
+		enable?: boolean;
+		signature?: string;
+		hint?: string;
 	};
 
 	favicon: Favicon[];

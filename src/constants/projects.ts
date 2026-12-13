@@ -117,7 +117,8 @@ export const projectGroups: ProjectGroup[] = [
 			},
 			{
 				name: "GoDoIt",
-				tagline: "一个简单的跨平台 Godot 引擎启动器，方便多版本管理与快速启动。",
+				tagline:
+					"一个简单的跨平台 Godot 引擎启动器，方便多版本管理与快速启动。",
 				status: "active",
 				statusLabel: "桌面工具",
 				icon: "material-symbols:rocket-launch-outline-rounded",

@@ -37,30 +37,6 @@ export const siteConfig: SiteConfig = {
 		 */
 		fixed: true,
 	},
-	banner: {
-		/**
-		 * 是否启用顶部横幅图（通常在首页/列表页更明显）。
-		 */
-		enable: false,
-		/**
-		 * 横幅图片路径：
-		 * - 不以 '/' 开头：相对 `src/`（例如 `assets/images/...`）
-		 * - 以 '/' 开头：相对 `public/`（例如 `/images/...`）
-		 */
-		src: "assets/images/demo-banner.png",
-		/**
-		 * 等价于 CSS 的 `object-position`（仅支持：'top' | 'center' | 'bottom'）。
-		 */
-		position: "center",
-		credit: {
-			/** 是否展示横幅图片署名/来源信息 */
-			enable: false,
-			/** 署名文案 */
-			text: "",
-			/** （可选）跳转到原图/作者页面的链接 */
-			url: "",
-		},
-	},
 	toc: {
 		/** 是否在文章页右侧展示目录（TOC） */
 		enable: true,
@@ -103,6 +79,10 @@ export const siteConfig: SiteConfig = {
 		closable: true,
 		draggable: true,
 		snapBottom: true,
+	},
+	zenBg: {
+		enable: true,
+		signature: "/images/signature.svg",
 	},
 	favicon: [
 		{

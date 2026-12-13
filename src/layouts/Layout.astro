@@ -10,9 +10,6 @@ import ImageWrapper from "@components/misc/ImageWrapper.astro";
 import { glassConfig, profileConfig, siteConfig } from "@/config";
 import {
 	AUTO_MODE,
-	BANNER_HEIGHT,
-	BANNER_HEIGHT_EXTEND,
-	BANNER_HEIGHT_HOME,
 	DARK_MODE,
 	DEFAULT_THEME,
 	LIGHT_MODE,
@@ -25,8 +22,7 @@ import {
 	resolveMetaDescription,
 	toAbsoluteUrl,
 } from "../utils/plain-text";
-import { pathsEqual, url } from "../utils/url-utils";
-import "katex/dist/katex.css";
+import { url } from "../utils/url-utils";
 
 interface Props {
 	title?: string;
@@ -51,24 +47,11 @@ let {
 } = Astro.props;
 
 const pageCover = banner;
-
-// apply a class to the body element to decide the height of the banner, only used for initial page load
-// Swup can update the body for each page visit, but it's after the page transition, causing a delay for banner height change
-// so use Swup hooks instead to change the height immediately when a link is clicked
-const isHomePage = pathsEqual(Astro.url.pathname, url("/"));
 const rssFeedUrl = new URL(url("rss.xml"), Astro.site ?? Astro.url).href;
 
 // defines global css variables
 // why doing this in Layout instead of GlobalStyles: https://github.com/withastro/astro/issues/6728#issuecomment-1502203757
 const configHue = siteConfig.themeColor.hue;
-if (!banner || typeof banner !== "string" || banner.trim() === "") {
-	banner = siteConfig.banner.src;
-}
-
-// TODO don't use post cover as banner for now
-banner = siteConfig.banner.src;
-
-const enableBanner = siteConfig.banner.enable;
 
 const defaultBackground: SiteBackground = {
 	type: "color",
@@ -125,14 +108,6 @@ if (!lang) {
 	lang = `${siteConfig.lang}`;
 }
 const siteLang = lang.replace("_", "-");
-
-const bannerOffsetByPosition = {
-	top: `${BANNER_HEIGHT_EXTEND}vh`,
-	center: `${BANNER_HEIGHT_EXTEND / 2}vh`,
-	bottom: "0",
-};
-const bannerOffset =
-	bannerOffsetByPosition[siteConfig.banner.position || "center"];
 ---
 
 <!DOCTYPE html>
@@ -178,7 +153,7 @@ const bannerOffset =
 		))}
 
 		<!-- Set the theme before the page is rendered to avoid a flash -->
-		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, PAGE_WIDTH, configHue, glassConfig}}>
+		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, PAGE_WIDTH, configHue, glassConfig}}>
 			// Load the theme from local storage
 			const theme = localStorage.getItem('theme') || DEFAULT_THEME;
 			switch (theme) {
@@ -211,11 +186,6 @@ const bannerOffset =
 			document.documentElement.style.setProperty('--glass-card-opacity', String(Math.min(1, Math.max(0, cardOpacity))));
 			document.documentElement.style.setProperty('--glass-panel-opacity', String(Math.min(1, Math.max(0, panelOpacity))));
 			document.documentElement.style.setProperty('--glass-border-opacity', String(borderOpacity));
-
-			// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
-			let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
-			offset = offset - offset % 4;
-			document.documentElement.style.setProperty('--banner-height-extend', `${offset}px`);
 		</script>
 
 		<!-- Sponsor dialog delegation (installed once; works across Swup navigations) -->
@@ -489,7 +459,7 @@ const bannerOffset =
 		<link rel="alternate" type="application/rss+xml" title={siteConfig.title} href={rssFeedUrl}/>
 
 	</head>
-	<body class=" min-h-screen transition " class:list={[{"lg:is-home": isHomePage, "enable-banner": enableBanner}]}
+	<body class=" min-h-screen transition "
 		  data-overlayscrollbars-initialize
 	>
 		{!disableBackground && (
@@ -599,38 +569,9 @@ const bannerOffset =
 	</body>
 </html>
 
-<style is:global define:vars={{
-	bannerOffset,
-	'banner-height-home': `${BANNER_HEIGHT_HOME}vh`,
-	'banner-height': `${BANNER_HEIGHT}vh`,
-}}>
+<style is:global>
 @tailwind components;
 @layer components {
-	.enable-banner.is-home #banner-wrapper {
-		@apply h-[var(--banner-height-home)] translate-y-[var(--banner-height-extend)]
-	}
-	.enable-banner #banner-wrapper {
-		@apply h-[var(--banner-height-home)]
-	}
-
-	.enable-banner.is-home #banner {
-		@apply h-[var(--banner-height-home)] translate-y-0
-	}
-	.enable-banner #banner {
-		@apply h-[var(--banner-height-home)] translate-y-[var(--bannerOffset)]
-	}
-	.enable-banner.is-home #main-grid {
-		@apply translate-y-[var(--banner-height-extend)];
-	}
-	.enable-banner #top-row {
-		@apply h-[calc(var(--banner-height-home)_-_4.5rem)] transition-all duration-300
-	}
-	.enable-banner.is-home #sidebar-sticky {
-		@apply top-[calc(5.5rem_-_var(--banner-height-extend))]
-	}
-	.enable-banner.is-home #toc-wrapper {
-		@apply top-[calc(5.5rem_-_var(--banner-height-extend))]
-	}
 	.navbar-hidden {
 		@apply opacity-0 -translate-y-16
 	}
@@ -783,22 +724,13 @@ html.zen-bg-mode #reading-progress {
 </style>
 
 <script>
-import 'overlayscrollbars/overlayscrollbars.css';
-import {
-	OverlayScrollbars,
-	// ScrollbarsHidingPlugin,
-	// SizeObserverPlugin,
-	// ClickScrollPlugin
-} from 'overlayscrollbars';
 import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
 import {clearSearchLocate, runPendingSearchLocate} from "../utils/search-locate";
 import {pathsEqual, url} from "../utils/url-utils";
-import {
-	BANNER_HEIGHT,
-	BANNER_HEIGHT_EXTEND,
-	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT
-} from "../constants/constants";
-import { siteConfig } from '../config';
+
+let overlayScrollbarsModule: typeof import('overlayscrollbars') | undefined;
+let overlayScrollbarsCssLoaded = false;
+let katexCssLoaded = false;
 
 /* Preload fonts */
 // (async function() {
@@ -844,7 +776,6 @@ function disableAnimation() {
 }
 */
 
-const bannerEnabled = !!document.getElementById('banner-wrapper')
 const SIDEBAR_OUT_ANIMATION_DURATION = 200;
 const SIDEBAR_IN_ANIMATION_DURATION = 220;
 let sidebarOutAnimations: Animation[] = [];
@@ -943,7 +874,41 @@ function loadHue() {
 	setHue(getHue())
 }
 
-function initCustomScrollbar() {
+async function loadOverlayScrollbars() {
+	if (!overlayScrollbarsModule) {
+		if (!overlayScrollbarsCssLoaded) {
+			const { default: css } = await import('overlayscrollbars/overlayscrollbars.css?inline');
+			const style = document.createElement('style');
+			style.dataset.runtimeStyle = 'overlayscrollbars';
+			style.textContent = css;
+			document.head.appendChild(style);
+			overlayScrollbarsCssLoaded = true;
+		}
+		overlayScrollbarsModule = await import('overlayscrollbars');
+	}
+	return overlayScrollbarsModule;
+}
+
+async function loadKatexStyles() {
+	if (katexCssLoaded || !document.querySelector('.katex, .katex-display')) return;
+	const { default: css } = await import('katex/dist/katex.css?inline');
+	const style = document.createElement('style');
+	style.dataset.runtimeStyle = 'katex';
+	style.textContent = css;
+	document.head.appendChild(style);
+	katexCssLoaded = true;
+}
+
+function scheduleIdle(callback: () => void | Promise<void>) {
+	if ('requestIdleCallback' in window) {
+		window.requestIdleCallback(() => void callback(), { timeout: 1200 });
+		return;
+	}
+	setTimeout(() => void callback(), 300);
+}
+
+async function initCustomScrollbar() {
+	const { OverlayScrollbars } = await loadOverlayScrollbars();
 	const bodyElement = document.querySelector('body');
 	if (!bodyElement) return;
 	if (!bodyElement.hasAttribute('data-os-body-initialized')) {
@@ -1011,18 +976,6 @@ function initCustomScrollbar() {
 	});
 }
 
-function showBanner() {
-	if (!siteConfig.banner.enable) return;
-
-	const banner = document.getElementById('banner');
-	if (!banner) {
-		console.error('Banner element not found');
-		return;
-	}
-
-	banner.classList.remove('opacity-0', 'scale-105');
-}
-
 function applyEssayIndexTagFilter() {
 	const path = window.location.pathname.replace(/\/$/, "") || "/";
 	const cards = document.querySelectorAll<HTMLElement>("[data-essay-card]");
@@ -1057,13 +1010,12 @@ function applyEssayIndexTagFilter() {
 }
 
 function init() {
-	// disableAnimation()()		// TODO
 	loadTheme();
 	loadHue();
-	initCustomScrollbar();
-	showBanner();
 	applyEssayIndexTagFilter();
 	runPendingSearchLocate();
+	void loadKatexStyles();
+	scheduleIdle(() => initCustomScrollbar());
 }
 
 function getExpectedSidebarContentType(pathname: string) {
@@ -1280,22 +1232,10 @@ const setup = () => {
 	window.swup.hooks.on('link:click', () => {
 		// Remove the delay for the first time page load
 		document.documentElement.style.setProperty('--content-delay', '0ms')
-
-		// prevent elements from overlapping the navbar
-		if (!bannerEnabled) {
-			return
-		}
-		let threshold = window.innerHeight * (BANNER_HEIGHT / 100) - 72 - 16
-		let navbar = document.getElementById('navbar-wrapper')
-		if (!navbar || !document.body.classList.contains('lg:is-home')) {
-			return
-		}
-		if (document.body.scrollTop >= threshold || document.documentElement.scrollTop >= threshold) {
-			navbar.classList.add('navbar-hidden')
-		}
 	})
 	window.swup.hooks.on('content:replace', (visit: { to?: { url?: string; document?: Document } }) => {
-		initCustomScrollbar();
+		void loadKatexStyles();
+		scheduleIdle(() => initCustomScrollbar());
 		syncTocWrapperVisibility();
 		const targetPath = visit?.to?.url
 			? new URL(visit.to.url, window.location.origin).pathname
@@ -1328,23 +1268,6 @@ const setup = () => {
 		pendingSidebarInSelectors = inSelectors;
 		if (hasSidebarNavigationTransition && outSelectors.length > 0) {
 			playSidebarOutAnimations(outSelectors);
-		}
-
-		// change banner height immediately when a link is clicked
-		const bodyElement = document.querySelector('body')
-		if (pathsEqual(visit.to.url, url('/'))) {
-			bodyElement!.classList.add('lg:is-home');
-		} else {
-			bodyElement!.classList.remove('lg:is-home');
-		}
-
-		const mainPanel = document.getElementById('main-panel-wrapper')
-		if (mainPanel) {
-			if (bannerEnabled) {
-				mainPanel.style.top = `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEIGHT}rem)`
-			} else {
-				mainPanel.style.top = '5.5rem'
-			}
 		}
 
 		// increase the page height during page transition to prevent the scrolling animation from jumping
@@ -1398,10 +1321,10 @@ let backToTopBtn = document.getElementById('back-to-top-btn');
 let navbar = document.getElementById('navbar-wrapper')
 let lastScrollTop = 0;
 function scrollFunction() {
-	let bannerHeight = window.innerHeight * (BANNER_HEIGHT / 100)
+	const backToTopThreshold = 240;
 
 	if (backToTopBtn) {
-		if (document.body.scrollTop > bannerHeight || document.documentElement.scrollTop > bannerHeight) {
+		if (document.body.scrollTop > backToTopThreshold || document.documentElement.scrollTop > backToTopThreshold) {
 			backToTopBtn.classList.remove('hide')
 		} else {
 			backToTopBtn.classList.add('hide')
@@ -1421,22 +1344,28 @@ function scrollFunction() {
 }
 window.onscroll = scrollFunction
 
-window.onresize = () => {
-	// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
-	let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
-	offset = offset - offset % 4;
-	document.documentElement.style.setProperty('--banner-height-extend', `${offset}px`);
-}
-
 </script>
 
 <script>
-import PhotoSwipeLightbox from "photoswipe/lightbox"
-import "photoswipe/style.css"
+import type PhotoSwipeLightbox from "photoswipe/lightbox"
 
-let lightbox: PhotoSwipeLightbox
+let lightbox: PhotoSwipeLightbox | undefined
 
-function createPhotoSwipe() {
+async function createPhotoSwipe() {
+	if (lightbox || !document.querySelector(".custom-md img, #post-cover img")) return
+
+	const [{ default: PhotoSwipeLightbox }, { default: photoSwipeCss }] = await Promise.all([
+		import("photoswipe/lightbox"),
+		import("photoswipe/style.css?inline"),
+	])
+	if (!document.querySelector(".custom-md img, #post-cover img")) return
+	if (!document.querySelector('style[data-runtime-style="photoswipe"]')) {
+		const style = document.createElement('style');
+		style.dataset.runtimeStyle = 'photoswipe';
+		style.textContent = photoSwipeCss;
+		document.head.appendChild(style);
+	}
+
 	lightbox = new PhotoSwipeLightbox({
 		gallery: ".custom-md img, #post-cover img",
 		pswpModule: () => import("photoswipe"),
@@ -1468,17 +1397,14 @@ function createPhotoSwipe() {
 }
 
 const setup = () => {
-	if (!lightbox) {
-		createPhotoSwipe()
-	}
-	window.swup.hooks.on("page:view", () => {
-		createPhotoSwipe()
-	})
+	void createPhotoSwipe()
+	window.swup.hooks.on("page:view", () => void createPhotoSwipe())
 
 	window.swup.hooks.on(
 		"content:replace",
 		() => {
 			lightbox?.destroy?.()
+			lightbox = undefined
 		},
 		{ before: true },
 	)
