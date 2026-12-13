@@ -169,10 +169,13 @@ const isHomePage = pathsEqual(Astro.url.pathname, url("/"));
                         <div class="font-bold transition text-lg text-neutral-900 dark:text-neutral-100 relative ml-5 mb-2.5 shrink-0
                             before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
                             before:absolute before:left-[-12px] before:top-[5.5px]">目录</div>
-                        <div class="toc-scroll max-h-[min(32rem,calc(100dvh-19rem))] overflow-y-auto overscroll-y-contain pr-1" tabindex={hasRightToc ? "0" : "-1"}>
-                            <div id="toc" class="w-full" data-has-toc={hasRightToc ? "true" : "false"}>
-                                {hasRightToc && <TOC headings={headings}></TOC>}
+                        <div class="toc-body relative flex items-stretch gap-1.5 min-h-0">
+                            <div class="toc-scroll toc-scroll-rail flex-1 min-w-0 max-h-[min(32rem,calc(100dvh-19rem))] overflow-y-auto overscroll-y-contain" tabindex={hasRightToc ? "0" : "-1"}>
+                                <div id="toc" class="w-full" data-has-toc={hasRightToc ? "true" : "false"}>
+                                    {hasRightToc && <TOC headings={headings}></TOC>}
+                                </div>
                             </div>
+                            <div id="toc-rail" class="toc-rail hidden shrink-0 w-3.5 py-1 flex flex-col items-center justify-center gap-1.5 select-none" aria-label="目录进度导轨"></div>
                         </div>
                     </div>
                     <div class="shrink-0">

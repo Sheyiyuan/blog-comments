@@ -42,7 +42,7 @@ const visibleHeadings = headings.filter(
 						title={label}
 						class:list={[
 							"toc-item group relative flex items-start rounded-lg py-1.5 pr-2.5 transition-colors duration-150",
-							"hover:bg-[var(--toc-btn-hover)] hover:text-[var(--primary)]",
+							"hover:text-[var(--primary)]",
 							{
 								"pl-3 text-[0.875rem] leading-5 font-medium text-90": level === 0,
 								"pl-5 text-[0.8125rem] leading-[1.2rem] text-75": level === 1,
@@ -73,8 +73,12 @@ const visibleHeadings = headings.filter(
 		transition: opacity 150ms ease, transform 150ms ease;
 	}
 
+	.toc-item:hover {
+		background: color-mix(in oklch, var(--primary) 16%, transparent);
+	}
+
 	.toc-item.is-active {
-		background: var(--toc-btn-hover);
+		background: color-mix(in oklch, var(--primary) 20%, transparent);
 		color: var(--primary);
 		font-weight: 600;
 	}
@@ -85,12 +89,90 @@ const visibleHeadings = headings.filter(
 	}
 </style>
 
+<style is:global>
+	.toc-scroll.toc-scroll-rail {
+		scrollbar-width: none !important;
+		-ms-overflow-style: none !important;
+	}
+
+	.toc-scroll.toc-scroll-rail::-webkit-scrollbar {
+		display: none !important;
+		width: 0 !important;
+		height: 0 !important;
+	}
+
+	.toc-scroll-rail[data-fade-top="true"][data-fade-bottom="false"] {
+		-webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18px, #000 100%);
+		mask-image: linear-gradient(to bottom, transparent 0%, #000 18px, #000 100%);
+	}
+
+	.toc-scroll-rail[data-fade-top="false"][data-fade-bottom="true"] {
+		-webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 18px), transparent 100%);
+		mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 18px), transparent 100%);
+	}
+
+	.toc-scroll-rail[data-fade-top="true"][data-fade-bottom="true"] {
+		-webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
+		mask-image: linear-gradient(to bottom, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
+	}
+
+	.toc-rail-dot {
+		width: 4.5px;
+		height: 4.5px;
+		border-radius: 9999px;
+		background: rgba(15, 23, 42, 0.24);
+		padding: 0;
+		border: none;
+		cursor: pointer;
+		flex-shrink: 0;
+		transition: height 180ms ease, width 180ms ease, background-color 180ms ease, opacity 180ms ease, transform 180ms ease;
+	}
+
+	html.dark .toc-rail-dot {
+		background: rgba(255, 255, 255, 0.28);
+	}
+
+	.toc-rail-dot:hover,
+	html.dark .toc-rail-dot:hover {
+		background: var(--primary);
+		transform: scale(1.35);
+	}
+
+	.toc-rail-dot.is-active,
+	html.dark .toc-rail-dot.is-active {
+		width: 5px;
+		height: 14px;
+		background: var(--primary);
+	}
+
+	.toc-rail-overflow {
+		width: 3.5px;
+		height: 18px;
+		border-radius: 9999px;
+		background: color-mix(in oklch, var(--primary) 42%, transparent);
+		padding: 0;
+		border: none;
+		cursor: pointer;
+		flex-shrink: 0;
+		transition: background-color 180ms ease, height 180ms ease, width 180ms ease;
+	}
+
+	.toc-rail-overflow:hover {
+		width: 4.5px;
+		height: 22px;
+		background: var(--primary);
+	}
+</style>
+
 <script>
 	interface TocItemEntry {
 		slug: string;
+		label: string;
 		link: HTMLAnchorElement;
 		heading: HTMLElement;
 		top: number;
+		linkTop: number;
+		linkBottom: number;
 	}
 
 	const SCROLL_OFFSET = 88; // 72px navbar + 16px breathing room
@@ -98,11 +180,14 @@ const visibleHeadings = headings.filter(
 
 	class TableOfContents extends HTMLElement {
 		private scrollContainer: HTMLElement | null = null;
+		private railEl: HTMLElement | null = null;
 		private entries: TocItemEntry[] = [];
 		private activeSlug: string | null = null;
 		private rafId = 0;
+		private railRafId = 0;
 		private lockUntil = 0;
 		private isHovered = false;
+		private lastRailKey = "";
 		private abortController: AbortController | null = null;
 		private resizeObserver: ResizeObserver | null = null;
 
@@ -112,8 +197,13 @@ const visibleHeadings = headings.filter(
 			const { signal } = this.abortController;
 
 			this.scrollContainer = this.closest(".toc-scroll");
+			const tocBody = this.closest(".toc-body");
+			this.railEl = tocBody?.querySelector<HTMLElement>("#toc-rail") ?? null;
 
 			this.addEventListener("click", this.handleClick, { signal });
+			if (this.railEl) {
+				this.railEl.addEventListener("click", this.handleRailClick, { signal });
+			}
 			if (this.scrollContainer) {
 				this.scrollContainer.addEventListener(
 					"mouseenter",
@@ -128,6 +218,11 @@ const visibleHeadings = headings.filter(
 						this.isHovered = false;
 					},
 					{ signal },
+				);
+				this.scrollContainer.addEventListener(
+					"scroll",
+					this.scheduleRailRender,
+					{ passive: true, signal },
 				);
 			}
 
@@ -144,17 +239,17 @@ const visibleHeadings = headings.filter(
 				signal,
 			});
 
-			// Wait a frame so Swup/layout settles before measuring headings
 			window.requestAnimationFrame(() => {
 				if (!this.isConnected) return;
 				this.bindEntries();
 				this.observeContentResize();
 				this.updateActiveHeading(false);
-				// Re-measure once onload-animation (translateY) completes
+				this.renderRail();
 				window.setTimeout(() => {
 					if (!this.isConnected) return;
 					this.measureTops();
 					this.updateActiveHeading(false);
+					this.renderRail();
 				}, 550);
 			});
 		}
@@ -168,12 +263,17 @@ const visibleHeadings = headings.filter(
 				window.cancelAnimationFrame(this.rafId);
 				this.rafId = 0;
 			}
+			if (this.railRafId) {
+				window.cancelAnimationFrame(this.railRafId);
+				this.railRafId = 0;
+			}
 			this.abortController?.abort();
 			this.abortController = null;
 			this.resizeObserver?.disconnect();
 			this.resizeObserver = null;
 			this.entries = [];
 			this.activeSlug = null;
+			this.lastRailKey = "";
 		}
 
 		private isVisible(): boolean {
@@ -193,7 +293,15 @@ const visibleHeadings = headings.filter(
 				const heading = document.getElementById(slug);
 				if (!heading) continue;
 				const top = heading.getBoundingClientRect().top + scrollY;
-				next.push({ slug, link, heading, top });
+				next.push({
+					slug,
+					label: link.title || link.textContent?.trim() || slug,
+					link,
+					heading,
+					top,
+					linkTop: link.offsetTop,
+					linkBottom: link.offsetTop + link.offsetHeight,
+				});
 			}
 
 			this.entries = next;
@@ -203,6 +311,8 @@ const visibleHeadings = headings.filter(
 			const scrollY = window.scrollY || 0;
 			for (const entry of this.entries) {
 				entry.top = entry.heading.getBoundingClientRect().top + scrollY;
+				entry.linkTop = entry.link.offsetTop;
+				entry.linkBottom = entry.link.offsetTop + entry.link.offsetHeight;
 			}
 		}
 
@@ -218,6 +328,7 @@ const visibleHeadings = headings.filter(
 					this.measureTops();
 				}
 				this.scheduleUpdate();
+				this.scheduleRailRender();
 			});
 			this.resizeObserver.observe(content);
 		}
@@ -229,6 +340,7 @@ const visibleHeadings = headings.filter(
 				this.measureTops();
 			}
 			this.scheduleUpdate();
+			this.scheduleRailRender();
 		};
 
 		private scheduleUpdate = () => {
@@ -236,6 +348,14 @@ const visibleHeadings = headings.filter(
 			this.rafId = window.requestAnimationFrame(() => {
 				this.rafId = 0;
 				this.updateActiveHeading(true);
+			});
+		};
+
+		private scheduleRailRender = () => {
+			if (this.railRafId || !this.railEl || !this.isVisible()) return;
+			this.railRafId = window.requestAnimationFrame(() => {
+				this.railRafId = 0;
+				this.renderRail();
 			});
 		};
 
@@ -288,6 +408,7 @@ const visibleHeadings = headings.filter(
 			if (allowAutoScroll && activeLink && !this.isHovered) {
 				this.scrollLinkIntoViewIfNeeded(activeLink);
 			}
+			this.scheduleRailRender();
 		}
 
 		private scrollLinkIntoViewIfNeeded(link: HTMLAnchorElement) {
@@ -311,19 +432,112 @@ const visibleHeadings = headings.filter(
 			container.scrollTo({ top: targetTop, behavior: "smooth" });
 		}
 
-		private handleClick = (event: MouseEvent) => {
-			const target = event.target;
-			if (!(target instanceof Element)) return;
-			const link = target.closest<HTMLAnchorElement>("a[data-toc-slug]");
-			if (!link) return;
+		private renderRail() {
+			const rail = this.railEl;
+			const container = this.scrollContainer;
+			if (!rail || !container || this.entries.length === 0) return;
 
-			const slug = link.dataset.tocSlug;
-			if (!slug) return;
+			const scrollTop = container.scrollTop;
+			const viewHeight = container.clientHeight;
+			const viewBottom = scrollTop + viewHeight;
+
+			let aboveCount = 0;
+			let belowCount = 0;
+			const visible: TocItemEntry[] = [];
+
+			for (const entry of this.entries) {
+				if (entry.linkBottom <= scrollTop + 6) {
+					aboveCount++;
+				} else if (entry.linkTop >= viewBottom - 6) {
+					belowCount++;
+				} else {
+					visible.push(entry);
+				}
+			}
+
+			const hasOverflow = aboveCount > 0 || belowCount > 0;
+			container.dataset.fadeTop = aboveCount > 0 ? "true" : "false";
+			container.dataset.fadeBottom = belowCount > 0 ? "true" : "false";
+
+			// Show rail when there are multiple sections
+			const shouldShow = this.entries.length >= 2;
+			rail.classList.toggle("hidden", !shouldShow);
+			if (!shouldShow) return;
+
+			// Build stable key to skip redundant DOM updates
+			const key = `${aboveCount}|${belowCount}|${visible.map((e) => e.slug).join(",")}|${this.activeSlug ?? ""}`;
+			if (key === this.lastRailKey) return;
+			this.lastRailKey = key;
+
+			const frag = document.createDocumentFragment();
+
+			if (aboveCount > 0) {
+				const upBtn = document.createElement("button");
+				upBtn.type = "button";
+				upBtn.className = "toc-rail-overflow";
+				upBtn.dataset.railDir = "up";
+				upBtn.title = `上方还有 ${aboveCount} 节，点击向上翻页`;
+				upBtn.setAttribute("aria-label", upBtn.title);
+				frag.appendChild(upBtn);
+			}
+
+			// Keep dot count clean if many compact items fit at once
+			const maxDots = 16;
+			let dots = visible;
+			if (dots.length > maxDots) {
+				const step = dots.length / maxDots;
+				const sampled: TocItemEntry[] = [];
+				for (let i = 0; i < maxDots; i++) {
+					sampled.push(dots[Math.floor(i * step)]);
+				}
+				// Ensure active entry is always represented if visible
+				const activeInVisible = visible.find((e) => e.slug === this.activeSlug);
+				if (
+					activeInVisible &&
+					!sampled.some((e) => e.slug === activeInVisible.slug)
+				) {
+					const origIdx = visible.indexOf(activeInVisible);
+					const targetSlot = Math.min(
+						maxDots - 1,
+						Math.floor((origIdx / visible.length) * maxDots),
+					);
+					sampled[targetSlot] = activeInVisible;
+				}
+				dots = sampled;
+			}
+
+			for (const entry of dots) {
+				const dot = document.createElement("button");
+				dot.type = "button";
+				dot.className =
+					entry.slug === this.activeSlug
+						? "toc-rail-dot is-active"
+						: "toc-rail-dot";
+				dot.dataset.railSlug = entry.slug;
+				dot.title = entry.label;
+				dot.setAttribute("aria-label", entry.label);
+				frag.appendChild(dot);
+			}
+
+			if (belowCount > 0) {
+				const downBtn = document.createElement("button");
+				downBtn.type = "button";
+				downBtn.className = "toc-rail-overflow";
+				downBtn.dataset.railDir = "down";
+				downBtn.title = `下方还有 ${belowCount} 节，点击向下翻页`;
+				downBtn.setAttribute("aria-label", downBtn.title);
+				frag.appendChild(downBtn);
+			}
+
+			// If no overflow, keep rail subtle and centered
+			rail.dataset.hasOverflow = hasOverflow ? "true" : "false";
+			rail.replaceChildren(frag);
+		}
+
+		private jumpToSlug(slug: string) {
 			const heading = document.getElementById(slug);
 			if (!heading) return;
 
-			event.preventDefault();
-			event.stopPropagation();
 			this.measureTops();
 			const targetTop = Math.max(
 				0,
@@ -344,10 +558,46 @@ const visibleHeadings = headings.filter(
 			const nextUrl = `${window.location.pathname}${window.location.search}#${encodeURIComponent(slug)}`;
 			window.history.replaceState(null, "", nextUrl);
 
-			// Auto-collapse mobile TOC details after jumping
 			const mobileDetails = this.closest<HTMLDetailsElement>("details.toc-mobile");
 			if (mobileDetails) {
 				mobileDetails.open = false;
+			}
+		}
+
+		private handleClick = (event: MouseEvent) => {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			const link = target.closest<HTMLAnchorElement>("a[data-toc-slug]");
+			if (!link) return;
+
+			const slug = link.dataset.tocSlug;
+			if (!slug) return;
+
+			event.preventDefault();
+			event.stopPropagation();
+			this.jumpToSlug(slug);
+		};
+
+		private handleRailClick = (event: MouseEvent) => {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			const dot = target.closest<HTMLButtonElement>("button[data-rail-slug]");
+			if (dot?.dataset.railSlug) {
+				event.preventDefault();
+				event.stopPropagation();
+				this.jumpToSlug(dot.dataset.railSlug);
+				return;
+			}
+
+			const overflowBtn = target.closest<HTMLButtonElement>(
+				"button[data-rail-dir]",
+			);
+			if (overflowBtn && this.scrollContainer) {
+				event.preventDefault();
+				event.stopPropagation();
+				const step = Math.max(120, this.scrollContainer.clientHeight * 0.7);
+				const delta = overflowBtn.dataset.railDir === "up" ? -step : step;
+				this.scrollContainer.scrollBy({ top: delta, behavior: "smooth" });
 			}
 		};
 	}
