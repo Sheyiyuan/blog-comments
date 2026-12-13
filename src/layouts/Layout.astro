@@ -270,6 +270,119 @@ const bannerOffset =
 		</script>
 		<script is:inline>
 			(() => {
+				if (window.__readingProgressInstalled) return;
+				window.__readingProgressInstalled = true;
+
+				let rafId = 0;
+				let wrap = null;
+				let bar = null;
+				let ring = null;
+				let content = null;
+				let resizeObserver = null;
+				let hasArticleBar = false;
+				let cachedMaxScroll = 1;
+				let cachedDocMaxScroll = 1;
+				let lastProgress = -1;
+
+				const measure = () => {
+					wrap = document.getElementById('reading-progress');
+					bar = document.getElementById('reading-progress-bar');
+					ring = document.getElementById('back-to-top-progress-ring');
+
+					const scrollY = window.scrollY || 0;
+					cachedDocMaxScroll = Math.max(
+						1,
+						document.documentElement.scrollHeight - window.innerHeight,
+					);
+
+					const nextContent = document.querySelector('.markdown-content');
+					if (nextContent !== content) {
+						if (resizeObserver) {
+							resizeObserver.disconnect();
+							resizeObserver = null;
+						}
+						content = nextContent;
+						if (content && typeof ResizeObserver !== 'undefined') {
+							resizeObserver = new ResizeObserver(() => {
+								measure();
+								scheduleUpdate();
+							});
+							resizeObserver.observe(content);
+						}
+					}
+
+					if (content) {
+						const contentBottom = content.getBoundingClientRect().bottom + scrollY;
+						const maxScroll = contentBottom - window.innerHeight;
+						if (maxScroll > 120) {
+							hasArticleBar = true;
+							cachedMaxScroll = maxScroll;
+						} else {
+							hasArticleBar = false;
+							cachedMaxScroll = cachedDocMaxScroll;
+						}
+					} else {
+						hasArticleBar = false;
+						cachedMaxScroll = cachedDocMaxScroll;
+					}
+
+					if (wrap) {
+						wrap.classList.toggle('is-active', hasArticleBar);
+					}
+					lastProgress = -1;
+				};
+
+				const updateProgress = () => {
+					rafId = 0;
+					const scrollY = window.scrollY || 0;
+					const progress = Math.min(1, Math.max(0, scrollY / cachedMaxScroll));
+					if (Math.abs(progress - lastProgress) < 0.0005) return;
+					lastProgress = progress;
+
+					if (bar) {
+						bar.style.transform = hasArticleBar
+							? `scaleX(${progress.toFixed(4)})`
+							: 'scaleX(0)';
+					}
+					if (ring) {
+						ring.style.strokeDashoffset = (100 - progress * 100).toFixed(2);
+					}
+				};
+
+				const scheduleUpdate = () => {
+					if (rafId) return;
+					rafId = window.requestAnimationFrame(updateProgress);
+				};
+
+				const refresh = () => {
+					measure();
+					scheduleUpdate();
+				};
+
+				window.addEventListener('scroll', scheduleUpdate, { passive: true });
+				window.addEventListener('resize', refresh, { passive: true });
+
+				if (document.readyState === 'loading') {
+					document.addEventListener('DOMContentLoaded', refresh, { once: true });
+				} else {
+					refresh();
+				}
+
+				const bindSwup = () => {
+					if (window.swup?.hooks) {
+						window.swup.hooks.on('page:view', refresh);
+						window.swup.hooks.on('content:replace', refresh);
+					}
+				};
+				if (window.swup) {
+					bindSwup();
+				} else {
+					document.addEventListener('swup:enable', bindSwup, { once: true });
+				}
+			})();
+		</script>
+		<script is:inline>
+			(() => {
 				if (window.__sponsorDialogDelegationInstalled) return;
 				window.__sponsorDialogDelegationInstalled = true;
 
@@ -432,6 +545,13 @@ const bannerOffset =
 			</div>
 		)}
 		<ConfigCarrier></ConfigCarrier>
+		<div
+			id="reading-progress"
+			class="fixed top-0 left-0 right-0 z-[55] h-[2.5px] pointer-events-none opacity-0 transition-opacity duration-200"
+			aria-hidden="true"
+		>
+			<div id="reading-progress-bar" class="h-full w-full origin-left"></div>
+		</div>
 		<GlobalMouseSpark />
 		{!disableBackground && (
 			<div
@@ -632,6 +752,21 @@ html.zen-bg-mode #zen-bg-overlay .zen-bg-signature {
 
 html.zen-bg-mode #zen-bg-exit {
 	pointer-events: auto;
+}
+
+/* Reading progress bar */
+#reading-progress.is-active {
+	opacity: 1;
+}
+
+html.zen-bg-mode #reading-progress {
+	opacity: 0 !important;
+}
+
+#reading-progress-bar {
+	background: var(--primary);
+	transform: scaleX(0);
+	will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
