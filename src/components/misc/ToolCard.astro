@@ -10,8 +10,7 @@ interface Props {
 }
 const { name, desc, icon, url, iconStyle = "margin: 0;" } = Astro.props;
 
-const isOptimizableRaster =
-	typeof icon !== "string" && icon.format !== "svg";
+const isOptimizableRaster = typeof icon !== "string" && icon.format !== "svg";
 const src = typeof icon === "string" ? icon : icon.src;
 ---
 <a href={url} target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit;">

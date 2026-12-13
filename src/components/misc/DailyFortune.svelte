@@ -17,42 +17,48 @@ const fortuneTiers: FortuneTier[] = [
 		min: 1,
 		max: 5,
 		title: "大成功",
-		description: "外神眷顾！今日代码一行不改即刻上线，Arch 滚动丝滑顺畅，世界线变动率 0.00%。",
+		description:
+			"外神眷顾！今日代码一行不改即刻上线，Arch 滚动丝滑顺畅，世界线变动率 0.00%。",
 		sticker: "/icons/16.webp",
 	},
 	{
 		min: 6,
 		max: 12,
 		title: "极难成功",
-		description: "灵感迸发！这使你充满了决心，逻辑严丝合缝，足以洞穿复杂的问题。",
+		description:
+			"灵感迸发！这使你充满了决心，逻辑严丝合缝，足以洞穿复杂的问题。",
 		sticker: "/icons/30.webp",
 	},
 	{
 		min: 13,
 		max: 30,
 		title: "困难成功",
-		description: "稳扎稳打。今天的 Bug 像被安抚的骰娘一样乖巧，虽然还是想折腾，但效率显著提高。",
+		description:
+			"稳扎稳打。今天的 Bug 像被安抚的骰娘一样乖巧，虽然还是想折腾，但效率显著提高。",
 		sticker: "/icons/04.webp",
 	},
 	{
 		min: 31,
 		max: 60,
 		title: "成功",
-		description: "普通的一天。虽有半途而废的冲动，但好歹能完成当天的 Commit，San 值保持稳定。",
+		description:
+			"普通的一天。虽有半途而废的冲动，但好歹能完成当天的 Commit，San 值保持稳定。",
 		sticker: "/icons/25.webp",
 	},
 	{
 		max: 95,
 		min: 61,
 		title: "失败",
-		description: "理性丧失。文档读起来像克苏鲁神话一样晦涩，逻辑检定未通过，建议多喝热水少折腾。",
+		description:
+			"理性丧失。文档读起来像克苏鲁神话一样晦涩，逻辑检定未通过，建议多喝热水少折腾。",
 		sticker: "/icons/28.webp",
 	},
 	{
 		min: 96,
 		max: 100,
 		title: "大失败",
-		description: "理智归零！键盘产生了自我意识并拒绝工作，建议立刻物理休眠，否则可能触发 rm -rf /* 惨案。",
+		description:
+			"理智归零！键盘产生了自我意识并拒绝工作，建议立刻物理休眠，否则可能触发 rm -rf /* 惨案。",
 		sticker: "/icons/21.webp",
 	},
 ];
@@ -82,7 +88,10 @@ function setCookie(name: string, value: string, maxAge: number) {
 }
 
 function createVisitorId(): string {
-	if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+	if (
+		typeof crypto !== "undefined" &&
+		typeof crypto.randomUUID === "function"
+	) {
 		return crypto.randomUUID();
 	}
 
@@ -127,7 +136,10 @@ function hashString(input: string): number {
 }
 
 function resolveFortune(score: number): FortuneTier {
-	return fortuneTiers.find((tier) => score >= tier.min && score <= tier.max) ?? fortuneTiers[2];
+	return (
+		fortuneTiers.find((tier) => score >= tier.min && score <= tier.max) ??
+		fortuneTiers[2]
+	);
 }
 
 function revealFortune() {
@@ -151,7 +163,7 @@ onMount(() => {
 	fortuneTitle = fortune.title;
 	fortuneDescription = fortune.description;
 	fortuneSticker = fortune.sticker;
-	});
+});
 </script>
 
 <div class="daily-fortune-card">

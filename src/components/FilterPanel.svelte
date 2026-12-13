@@ -20,8 +20,8 @@ import {
 	withToggledUncategorized,
 } from "@utils/filter-core";
 import { getArchiveKindLabel } from "@utils/filter-labels";
-import { normalizePathname } from "@utils/search-locate-core";
 import { navigateSite } from "@utils/navigate";
+import { normalizePathname } from "@utils/search-locate-core";
 import { url } from "@utils/url-utils.ts";
 import { onMount, tick } from "svelte";
 
@@ -74,7 +74,8 @@ $: hasFilters =
 	selection.categories.length > 0 ||
 	selection.uncategorized;
 $: implicitKinds = selection.kinds.length === 0 ? scopeKinds(scope) : [];
-$: categoryChips = facets && canCategory ? buildCategoryChips(facets, selection) : [];
+$: categoryChips =
+	facets && canCategory ? buildCategoryChips(facets, selection) : [];
 $: tagChips = facets ? buildTagChips(facets, selection, tagQuery) : [];
 $: applyLabel = !facets
 	? "查看结果"

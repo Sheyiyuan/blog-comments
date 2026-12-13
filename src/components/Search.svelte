@@ -250,7 +250,8 @@ function syncScopeForRoute(resetResults = true): void {
 
 const togglePanel = () => {
 	const panel = document.getElementById("search-panel");
-	const willOpen = panel?.classList.contains("float-panel-closed") ?? !panelOpen;
+	const willOpen =
+		panel?.classList.contains("float-panel-closed") ?? !panelOpen;
 	setPanelOpen(willOpen);
 	if (willOpen) {
 		const mobileInput = document.getElementById(
@@ -626,7 +627,7 @@ onMount(() => {
 			openSearch();
 
 			const navbar = document.getElementById("navbar-wrapper");
-			if (navbar && navbar.classList.contains("navbar-hidden")) {
+			if (navbar?.classList.contains("navbar-hidden")) {
 				navbar.classList.remove("navbar-hidden");
 				const currentScroll =
 					document.documentElement.scrollTop || document.body.scrollTop;

@@ -6,9 +6,9 @@ import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedEssays, getSortedPosts } from "@utils/content-utils";
 import { getPostUrlBySlug, url } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
 import { homePageConfig } from "@/config";
 import { HomeSectionPreset } from "@/types/config";
-import { Icon } from "astro-icon/components";
 
 type GalleryImage = { src: string; alt?: string };
 
