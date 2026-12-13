@@ -158,6 +158,12 @@ export const homePageConfig = {
 	recentPosts: {
 		count: 4,
 	},
+	/** 首页欢迎卡底部的「Now · 近期状态」条，按需随时修改 */
+	nowStatus: [
+		{ label: "正在折腾", value: "zero-beat / half-pi" },
+		{ label: "当前环境", value: "Arch Linux · KDE Wayland" },
+		{ label: "摸鱼日常", value: "杀戮尖塔 / TRPG" },
+	],
 } as const;
 
 export const profileConfig: ProfileConfig = {
