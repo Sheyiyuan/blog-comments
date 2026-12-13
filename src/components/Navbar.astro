@@ -106,6 +106,15 @@ const backgroundColorStyle = `background-color: color-mix(in oklch, ${background
                         <Icon name="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
                     </button>
             )}
+            <button
+                type="button"
+                aria-label="进入空屏赏图模式"
+                title="空屏赏图"
+                class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90"
+                id="zen-bg-switch"
+            >
+                <Icon name="material-symbols:wallpaper-rounded" class="text-[1.25rem]"></Icon>
+            </button>
             <LightDarkSwitch client:load></LightDarkSwitch>
             <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:!hidden" id="nav-menu-switch">
                 <Icon name="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>

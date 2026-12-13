@@ -221,6 +221,55 @@ const bannerOffset =
 		<!-- Sponsor dialog delegation (installed once; works across Swup navigations) -->
 		<script is:inline>
 			(() => {
+				if (window.__zenBgModeInstalled) return;
+				window.__zenBgModeInstalled = true;
+
+				const CLASS_NAME = 'zen-bg-mode';
+				const setZenMode = (enabled) => {
+					const root = document.documentElement;
+					root.classList.toggle(CLASS_NAME, enabled);
+					const overlay = document.getElementById('zen-bg-overlay');
+					if (overlay) {
+						overlay.setAttribute('aria-hidden', enabled ? 'false' : 'true');
+					}
+					const btn = document.getElementById('zen-bg-switch');
+					if (btn) {
+						btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+					}
+				};
+
+				document.addEventListener('click', (event) => {
+					const target = event.target;
+					if (!(target instanceof Element)) return;
+					if (target.closest('#zen-bg-switch')) {
+						setZenMode(!document.documentElement.classList.contains(CLASS_NAME));
+						return;
+					}
+					if (target.closest('#zen-bg-exit')) {
+						setZenMode(false);
+					}
+				});
+
+				document.addEventListener('keydown', (event) => {
+					if (event.key === 'Escape' && document.documentElement.classList.contains(CLASS_NAME)) {
+						setZenMode(false);
+					}
+				});
+
+				const bindSwupExit = () => {
+					if (window.swup?.hooks) {
+						window.swup.hooks.on('visit:start', () => setZenMode(false));
+					}
+				};
+				if (window.swup) {
+					bindSwupExit();
+				} else {
+					document.addEventListener('swup:enable', bindSwupExit, { once: true });
+				}
+			})();
+		</script>
+		<script is:inline>
+			(() => {
 				if (window.__sponsorDialogDelegationInstalled) return;
 				window.__sponsorDialogDelegationInstalled = true;
 
@@ -384,6 +433,44 @@ const bannerOffset =
 		)}
 		<ConfigCarrier></ConfigCarrier>
 		<GlobalMouseSpark />
+		{!disableBackground && (
+			<div
+				id="zen-bg-overlay"
+				class="fixed inset-0 z-[60] pointer-events-none opacity-0 transition-opacity duration-300"
+				aria-hidden="true"
+			>
+				<div class="zen-bg-signature fixed top-7 left-7 md:top-10 md:left-12 select-none pointer-events-none flex flex-col items-start gap-2.5">
+					<div
+						role="img"
+						aria-label={`${profileConfig.name} signature`}
+						class="zen-bg-signature-mark w-20 h-20 md:w-28 md:h-28"
+						style={`--sig-url: url('${url("/images/signature.svg")}');`}
+					></div>
+					<div class="zen-bg-caption pl-1">
+						<div class="zen-bg-title text-base md:text-lg font-semibold tracking-wider">
+							{siteConfig.title}
+						</div>
+						{siteConfig.subtitle && (
+							<div class="zen-bg-subtitle text-xs md:text-sm tracking-wide mt-0.5">
+								{siteConfig.subtitle}
+							</div>
+						)}
+					</div>
+				</div>
+				<button
+					id="zen-bg-exit"
+					type="button"
+					aria-label="退出空屏赏图模式"
+					title="退出空屏 (Esc)"
+					class="zen-bg-exit-btn fixed top-5 right-5 md:top-7 md:right-8 z-50 flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-white/95 bg-black/35 hover:bg-black/55 backdrop-blur-md border border-white/25 shadow-lg transition-all duration-200 active:scale-95"
+				>
+					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+						<path d="M12 13.4 7.1 18.3q-.275.275-.7.275t-.7-.275-.275-.7.275-.7l4.9-4.9-4.9-4.9q-.275-.275-.275-.7t.275-.7.7-.275.7.275l4.9 4.9 4.9-4.9q.275-.275.7-.275t.7.275.275.7-.275.7L13.4 12l4.9 4.9q.275.275.275.7t-.275.7-.7.275-.7-.275z"/>
+					</svg>
+					<span>退出空屏</span>
+				</button>
+			</div>
+		)}
 		<GlobalMascot />
 		<slot />
 
@@ -444,6 +531,119 @@ const bannerOffset =
 	flex: 0 0 auto;
 	margin: 0 !important;
 	display: block;
+}
+
+/* Zen background / empty-screen viewer mode */
+#site-background > * {
+	transition: opacity 320ms ease !important;
+}
+
+#top-row,
+#main-grid,
+#toc-wrapper,
+.back-to-top-wrapper {
+	transition: opacity 280ms ease, transform 280ms ease;
+}
+
+html.zen-bg-mode {
+	overflow: hidden;
+}
+
+html.zen-bg-mode #site-background > * {
+	opacity: 1 !important;
+}
+
+html.zen-bg-mode #top-row,
+html.zen-bg-mode #top-row * {
+	pointer-events: none !important;
+}
+
+html.zen-bg-mode #top-row {
+	opacity: 0 !important;
+	transform: translateY(-12px) !important;
+}
+
+html.zen-bg-mode #main-grid,
+html.zen-bg-mode #main-grid *,
+html.zen-bg-mode #toc-wrapper,
+html.zen-bg-mode #toc-wrapper *,
+html.zen-bg-mode .back-to-top-wrapper,
+html.zen-bg-mode .back-to-top-wrapper * {
+	pointer-events: none !important;
+}
+
+html.zen-bg-mode #main-grid,
+html.zen-bg-mode #toc-wrapper,
+html.zen-bg-mode .back-to-top-wrapper {
+	opacity: 0 !important;
+	transform: translateY(12px) !important;
+}
+
+#zen-bg-overlay .zen-bg-signature {
+	transform: translateY(8px);
+	transition: transform 360ms ease, opacity 360ms ease;
+}
+
+#zen-bg-overlay .zen-bg-signature-mark {
+	background-color: rgba(15, 23, 42, 0.82);
+	-webkit-mask-image: var(--sig-url);
+	mask-image: var(--sig-url);
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	-webkit-mask-size: contain;
+	mask-size: contain;
+	-webkit-mask-position: left center;
+	mask-position: left center;
+	filter: drop-shadow(0 1px 8px rgba(255, 255, 255, 0.85));
+}
+
+#zen-bg-overlay .zen-bg-title {
+	color: rgba(15, 23, 42, 0.88);
+	text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9);
+}
+
+#zen-bg-overlay .zen-bg-subtitle {
+	color: rgba(15, 23, 42, 0.72);
+	text-shadow: 0 1px 8px rgba(255, 255, 255, 0.9);
+}
+
+html.dark #zen-bg-overlay .zen-bg-signature-mark {
+	background-color: rgba(255, 255, 255, 0.92);
+	filter: drop-shadow(0 2px 10px rgba(15, 23, 42, 0.5));
+}
+
+html.dark #zen-bg-overlay .zen-bg-title {
+	color: rgba(255, 255, 255, 0.95);
+	text-shadow: 0 2px 10px rgba(15, 23, 42, 0.55);
+}
+
+html.dark #zen-bg-overlay .zen-bg-subtitle {
+	color: rgba(255, 255, 255, 0.8);
+	text-shadow: 0 2px 10px rgba(15, 23, 42, 0.55);
+}
+
+html.zen-bg-mode #zen-bg-overlay {
+	opacity: 1;
+}
+
+html.zen-bg-mode #zen-bg-overlay .zen-bg-signature {
+	transform: translateY(0);
+}
+
+html.zen-bg-mode #zen-bg-exit {
+	pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#site-background > *,
+	#top-row,
+	#main-grid,
+	#toc-wrapper,
+	.back-to-top-wrapper,
+	#zen-bg-overlay,
+	#zen-bg-overlay .zen-bg-signature {
+		transition: none !important;
+	}
 }
 </style>
 
