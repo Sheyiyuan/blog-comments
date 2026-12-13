@@ -1077,18 +1077,20 @@ function getExpectedSidebarContentType(pathname: string) {
 function syncTocWrapperVisibility() {
 	const toc = document.getElementById('toc');
 	const tocWrapper = document.getElementById('toc-wrapper');
-	const rightSidebarContent = document.getElementById('right-sidebar-content');
 	if (!toc || !tocWrapper) return;
 
 	const hasToc = toc.getAttribute('data-has-toc') === 'true';
 	tocWrapper.classList.toggle('hidden', !hasToc);
-	tocWrapper.setAttribute('tabindex', hasToc ? '0' : '-1');
+	const scrollEl = tocWrapper.querySelector<HTMLElement>('.toc-scroll');
+	if (scrollEl) {
+		scrollEl.setAttribute('tabindex', hasToc ? '0' : '-1');
+		scrollEl.scrollTop = 0;
+	}
 	if (hasToc) {
 		tocWrapper.removeAttribute('aria-hidden');
 	} else {
 		tocWrapper.setAttribute('aria-hidden', 'true');
 	}
-	rightSidebarContent?.classList.toggle('h-[calc(100dvh-6.5rem)]', hasToc);
 }
 
 function syncMobileLayoutOrder(pathname: string) {

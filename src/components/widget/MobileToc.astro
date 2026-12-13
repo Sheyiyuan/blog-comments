@@ -1,5 +1,7 @@
 ---
 import type { MarkdownHeading } from "astro";
+import { Icon } from "astro-icon/components";
+import { siteConfig } from "../../config";
 import TOC from "./TOC.astro";
 
 interface Props {
@@ -7,15 +9,43 @@ interface Props {
 }
 
 const { headings = [] } = Astro.props;
+
+let minDepth = 10;
+for (const heading of headings) {
+	minDepth = Math.min(minDepth, heading.depth);
+}
+const visibleCount = headings.filter(
+	(h) => h.depth < minDepth + siteConfig.toc.depth,
+).length;
 ---
 
 {
-	headings.length > 0 && (
+	visibleCount > 0 && (
 		<details class="toc-mobile card-base mb-6 rounded-xl px-4 py-3 lg:hidden">
-			<summary class="cursor-pointer select-none font-bold text-90">目录</summary>
+			<summary class="toc-mobile-summary flex items-center justify-between gap-2 cursor-pointer select-none list-none font-bold text-90">
+				<span class="flex items-center gap-2">
+					<span class="inline-block w-1 h-4 rounded-md bg-[var(--primary)]" aria-hidden="true"></span>
+					<span>目录</span>
+					<span class="text-xs font-normal text-50">({visibleCount})</span>
+				</span>
+				<Icon
+					name="material-symbols:keyboard-arrow-down-rounded"
+					class="toc-mobile-chevron text-xl text-50 transition-transform duration-200"
+				/>
+			</summary>
 			<div class="toc-scroll mt-3 max-h-[min(24rem,50dvh)] overflow-y-auto overscroll-y-contain pr-1">
 				<TOC headings={headings} />
 			</div>
 		</details>
 	)
 }
+
+<style>
+	.toc-mobile-summary::-webkit-details-marker {
+		display: none;
+	}
+
+	details.toc-mobile[open] .toc-mobile-chevron {
+		transform: rotate(180deg);
+	}
+</style>

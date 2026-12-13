@@ -1,276 +1,358 @@
 ---
 import type { MarkdownHeading } from "astro";
 import { siteConfig } from "../../config";
-import { url } from "../../utils/url-utils";
 
 interface Props {
 	class?: string;
 	headings: MarkdownHeading[];
 }
 
-let { headings = [] } = Astro.props;
+const { headings = [], class: className } = Astro.props;
 
 let minDepth = 10;
 for (const heading of headings) {
 	minDepth = Math.min(minDepth, heading.depth);
 }
 
-const className = Astro.props.class;
-const isTocRoute =
-	Astro.url.pathname.startsWith(url("/posts/")) ||
-	Astro.url.pathname.startsWith(url("/notes/"));
-
-const removeTailingHash = (text: string) => {
-	let lastIndexOfHash = text.lastIndexOf("#");
+const removeTrailingHash = (text: string) => {
+	const lastIndexOfHash = text.lastIndexOf("#");
 	if (lastIndexOfHash !== text.length - 1) {
 		return text;
 	}
-
-	return text.substring(0, lastIndexOfHash);
+	return text.substring(0, lastIndexOfHash).trim();
 };
 
-let heading1Count = 1;
-
 const maxLevel = siteConfig.toc.depth;
+const visibleHeadings = headings.filter(
+	(heading) => heading.depth < minDepth + maxLevel,
+);
 ---
-{isTocRoute &&
-<table-of-contents class:list={[className, "group"]}>
-    {headings.filter((heading) => heading.depth < minDepth + maxLevel).map((heading) =>
-            <a href={`#${heading.slug}`} class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
-        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
-    ">
-                <div class:list={["transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold",
-                    {
-                        "bg-[var(--toc-badge-bg)] text-[var(--btn-content)]": heading.depth == minDepth,
-                        "ml-4": heading.depth == minDepth + 1,
-                        "ml-8": heading.depth == minDepth + 2,
-                    }
-                ]}
-                >
-                    {heading.depth == minDepth && heading1Count++}
-                    {heading.depth == minDepth + 1 && <div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div>}
-                    {heading.depth == minDepth + 2 && <div class="transition w-1.5 h-1.5 rounded-sm bg-black/5 dark:bg-white/10"></div>}
-                </div>
-                <div class:list={["min-w-0 whitespace-normal break-words transition text-sm", {
-                    "text-50": heading.depth == minDepth || heading.depth == minDepth + 1,
-                    "text-30": heading.depth == minDepth + 2,
-                }]}>{removeTailingHash(heading.text)}</div>
-            </a>
-    )}
-    <div class="toc-active-indicator" style="opacity: 0" class:list={[{'hidden': headings.length == 0}, "-z-10 absolute bg-[var(--toc-btn-hover)] left-0 right-0 rounded-xl transition-all " +
-        "group-hover:bg-transparent border-2 border-[var(--toc-btn-hover)] group-hover:border-[var(--toc-btn-active)] border-dashed"]}></div>
-</table-of-contents>}
+
+{visibleHeadings.length > 0 && (
+	<table-of-contents class:list={[className, "block relative"]}>
+		<nav aria-label="文章目录" class="flex flex-col gap-0.5">
+			{visibleHeadings.map((heading) => {
+				const level = Math.max(0, heading.depth - minDepth);
+				const label = removeTrailingHash(heading.text);
+				return (
+					<a
+						href={`#${heading.slug}`}
+						data-toc-slug={heading.slug}
+						data-no-swup
+						title={label}
+						class:list={[
+							"toc-item group relative flex items-start rounded-lg py-1.5 pr-2.5 transition-colors duration-150",
+							"hover:bg-[var(--toc-btn-hover)] hover:text-[var(--primary)]",
+							{
+								"pl-3 text-[0.875rem] leading-5 font-medium text-90": level === 0,
+								"pl-5 text-[0.8125rem] leading-[1.2rem] text-75": level === 1,
+								"pl-7 text-[0.78rem] leading-[1.15rem] text-50": level >= 2,
+							},
+						]}
+					>
+						<span class="toc-item-label line-clamp-2 break-words">{label}</span>
+					</a>
+				);
+			})}
+		</nav>
+	</table-of-contents>
+)}
+
+<style>
+	.toc-item::before {
+		content: "";
+		position: absolute;
+		left: 0.25rem;
+		top: 0.4rem;
+		bottom: 0.4rem;
+		width: 3px;
+		border-radius: 9999px;
+		background: var(--primary);
+		opacity: 0;
+		transform: scaleY(0.4);
+		transition: opacity 150ms ease, transform 150ms ease;
+	}
+
+	.toc-item.is-active {
+		background: var(--toc-btn-hover);
+		color: var(--primary);
+		font-weight: 600;
+	}
+
+	.toc-item.is-active::before {
+		opacity: 1;
+		transform: scaleY(1);
+	}
+</style>
 
 <script>
-class TableOfContents extends HTMLElement {
-    tocEl: HTMLElement | null = null;
-    visibleClass = "visible";
-    observer: IntersectionObserver;
-    anchorNavTarget: HTMLElement | null = null;
-    headingIdxMap = new Map<string, number>();
-    headings: HTMLElement[] = [];
-    sections: HTMLElement[] = [];
-    tocEntries: HTMLAnchorElement[] = [];
-    active: boolean[] = [];
-    activeIndicator: HTMLElement | null = null;
-    initialized = false;
+	interface TocItemEntry {
+		slug: string;
+		link: HTMLAnchorElement;
+		heading: HTMLElement;
+		top: number;
+	}
 
-    constructor() {
-        super();
-        this.observer = new IntersectionObserver(
-            this.markVisibleSection, { threshold: 0 }
-        );
-    };
+	const SCROLL_OFFSET = 88; // 72px navbar + 16px breathing room
+	const ACTIVE_THRESHOLD = 112;
 
-    markVisibleSection = (entries: IntersectionObserverEntry[]) => {
-        entries.forEach((entry) => {
-            const id = entry.target.children[0]?.getAttribute("id");
-            const idx = id ? this.headingIdxMap.get(id) : undefined;
-            if (idx != undefined)
-                this.active[idx] = entry.isIntersecting;
+	class TableOfContents extends HTMLElement {
+		private scrollContainer: HTMLElement | null = null;
+		private entries: TocItemEntry[] = [];
+		private activeSlug: string | null = null;
+		private rafId = 0;
+		private lockUntil = 0;
+		private isHovered = false;
+		private abortController: AbortController | null = null;
+		private resizeObserver: ResizeObserver | null = null;
 
-            if (entry.isIntersecting && this.anchorNavTarget == entry.target.firstChild)
-                this.anchorNavTarget = null;
-        });
+		connectedCallback() {
+			this.cleanup();
+			this.abortController = new AbortController();
+			const { signal } = this.abortController;
 
-        if (!this.active.includes(true))
-            this.fallback();
-        this.update();
-    };
+			this.scrollContainer = this.closest(".toc-scroll");
 
-    toggleActiveHeading = () => {
-        let i = this.active.length - 1;
-        let min = this.active.length - 1, max = -1;
-        while (i >= 0 && !this.active[i]) {
-            this.tocEntries[i].classList.remove(this.visibleClass);
-            i--;
-        }
-        while (i >= 0 && this.active[i]) {
-            this.tocEntries[i].classList.add(this.visibleClass);
-            min = Math.min(min, i);
-            max = Math.max(max, i);
-            i--;
-        }
-        while (i >= 0) {
-            this.tocEntries[i].classList.remove(this.visibleClass);
-            i--;
-        }
-        if (min > max) {
-            this.activeIndicator?.setAttribute("style", `opacity: 0`);
-        } else {
-            let parentOffset = this.tocEl?.getBoundingClientRect().top || 0;
-            let scrollOffset = this.tocEl?.scrollTop || 0;
-            let top = this.tocEntries[min].getBoundingClientRect().top - parentOffset + scrollOffset;
-            let bottom = this.tocEntries[max].getBoundingClientRect().bottom - parentOffset + scrollOffset;
-            this.activeIndicator?.setAttribute("style", `top: ${top}px; height: ${bottom - top}px`);
-        }
-    };
+			this.addEventListener("click", this.handleClick, { signal });
+			if (this.scrollContainer) {
+				this.scrollContainer.addEventListener(
+					"mouseenter",
+					() => {
+						this.isHovered = true;
+					},
+					{ signal },
+				);
+				this.scrollContainer.addEventListener(
+					"mouseleave",
+					() => {
+						this.isHovered = false;
+					},
+					{ signal },
+				);
+			}
 
-    scrollToActiveHeading = () => {
-        // If the TOC widget can accommodate both the topmost
-        // and bottommost items, scroll to the topmost item. 
-        // Otherwise, scroll to the bottommost one.
+			window.addEventListener("scroll", this.scheduleUpdate, {
+				passive: true,
+				signal,
+			});
+			window.addEventListener("resize", this.handleLayoutChange, {
+				passive: true,
+				signal,
+			});
+			window.addEventListener("load", this.handleLayoutChange, {
+				passive: true,
+				signal,
+			});
 
-        if (this.anchorNavTarget || !this.tocEl) return;
-        const activeHeading =
-            document.querySelectorAll<HTMLDivElement>(`#toc .${this.visibleClass}`);
-        if (!activeHeading.length) return;
+			// Wait a frame so Swup/layout settles before measuring headings
+			window.requestAnimationFrame(() => {
+				if (!this.isConnected) return;
+				this.bindEntries();
+				this.observeContentResize();
+				this.updateActiveHeading(false);
+				// Re-measure once onload-animation (translateY) completes
+				window.setTimeout(() => {
+					if (!this.isConnected) return;
+					this.measureTops();
+					this.updateActiveHeading(false);
+				}, 550);
+			});
+		}
 
-        const topmost = activeHeading[0];
-        const bottommost = activeHeading[activeHeading.length - 1];
-        const tocHeight = this.tocEl.clientHeight;
+		disconnectedCallback() {
+			this.cleanup();
+		}
 
-        let top;
-        if (bottommost.getBoundingClientRect().bottom -
-            topmost.getBoundingClientRect().top < 0.9 * tocHeight)
-            top = topmost.offsetTop - 32;
-        else
-            top = bottommost.offsetTop - tocHeight * 0.8;
+		private cleanup() {
+			if (this.rafId) {
+				window.cancelAnimationFrame(this.rafId);
+				this.rafId = 0;
+			}
+			this.abortController?.abort();
+			this.abortController = null;
+			this.resizeObserver?.disconnect();
+			this.resizeObserver = null;
+			this.entries = [];
+			this.activeSlug = null;
+		}
 
-        this.tocEl.scrollTo({
-            top,
-            left: 0,
-            behavior: "smooth",
-        });
-    };
+		private isVisible(): boolean {
+			return this.offsetParent !== null;
+		}
 
-    update = () => {
-        requestAnimationFrame(() => {
-            this.toggleActiveHeading();
-            // requestAnimationFrame(() => {
-            this.scrollToActiveHeading();
-            // });
-        });
-    };
+		private bindEntries() {
+			const links = Array.from(
+				this.querySelectorAll<HTMLAnchorElement>("a[data-toc-slug]"),
+			);
+			const scrollY = window.scrollY || 0;
+			const next: TocItemEntry[] = [];
 
-    fallback = () => {
-        if (!this.sections.length) return;
+			for (const link of links) {
+				const slug = link.dataset.tocSlug;
+				if (!slug) continue;
+				const heading = document.getElementById(slug);
+				if (!heading) continue;
+				const top = heading.getBoundingClientRect().top + scrollY;
+				next.push({ slug, link, heading, top });
+			}
 
-        for (let i = 0; i < this.sections.length; i++) {
-            let offsetTop = this.sections[i].getBoundingClientRect().top;
-            let offsetBottom = this.sections[i].getBoundingClientRect().bottom;
+			this.entries = next;
+		}
 
-            if (this.isInRange(offsetTop, 0, window.innerHeight)
-                || this.isInRange(offsetBottom, 0, window.innerHeight)
-                || (offsetTop < 0 && offsetBottom > window.innerHeight)) {                    
-                this.markActiveHeading(i);
-            }
-            else if (offsetTop > window.innerHeight) break;
-        }
-    };
+		private measureTops() {
+			const scrollY = window.scrollY || 0;
+			for (const entry of this.entries) {
+				entry.top = entry.heading.getBoundingClientRect().top + scrollY;
+			}
+		}
 
-    markActiveHeading = (idx: number)=> {
-        this.active[idx] = true;
-    };
+		private observeContentResize() {
+			if (typeof ResizeObserver === "undefined") return;
+			const content = document.querySelector(".markdown-content");
+			if (!content) return;
+			this.resizeObserver?.disconnect();
+			this.resizeObserver = new ResizeObserver(() => {
+				if (this.entries.length === 0) {
+					this.bindEntries();
+				} else {
+					this.measureTops();
+				}
+				this.scheduleUpdate();
+			});
+			this.resizeObserver.observe(content);
+		}
 
-    handleAnchorClick = (event: Event) => {
-        const anchor = event
-            .composedPath()
-            .find((element) => element instanceof HTMLAnchorElement);
+		private handleLayoutChange = () => {
+			if (this.entries.length === 0) {
+				this.bindEntries();
+			} else {
+				this.measureTops();
+			}
+			this.scheduleUpdate();
+		};
 
-        if (anchor) {
-            const id = decodeURIComponent(anchor.hash?.substring(1));
-            const idx = this.headingIdxMap.get(id);
-            if (idx !== undefined) {
-                this.anchorNavTarget = this.headings[idx];
-            } else {
-                this.anchorNavTarget = null;
-            }
-        }
-    };
+		private scheduleUpdate = () => {
+			if (this.rafId || !this.isVisible()) return;
+			this.rafId = window.requestAnimationFrame(() => {
+				this.rafId = 0;
+				this.updateActiveHeading(true);
+			});
+		};
 
-    isInRange(value: number, min: number, max: number) {
-        return min < value && value < max;
-    };
+		private updateActiveHeading(allowAutoScroll: boolean) {
+			if (!this.isVisible()) return;
+			if (Date.now() < this.lockUntil) return;
+			if (this.entries.length === 0) {
+				this.bindEntries();
+				if (this.entries.length === 0) return;
+			}
 
-    connectedCallback() {
-        // Prefer waiting for onload animation, but add fallback for routes where animationend is missed.
-        const startInit = () => {
-            if (this.initialized) return;
-            this.initialized = true;
-            this.init();
-        };
+			const scrollY = window.scrollY || 0;
+			const marker = scrollY + ACTIVE_THRESHOLD;
+			const docBottom =
+				scrollY + window.innerHeight >=
+				document.documentElement.scrollHeight - 24;
 
-        const element = document.querySelector('.prose');
-        if (element) {
-            element.addEventListener('animationend', startInit, { once: true });
-        }
+			let activeEntry = this.entries[0];
+			if (docBottom) {
+				activeEntry = this.entries[this.entries.length - 1];
+			} else {
+				for (const entry of this.entries) {
+					if (entry.top <= marker) {
+						activeEntry = entry;
+					} else {
+						break;
+					}
+				}
+			}
 
-        requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-                startInit();
-            });
-        });
-    };
+			this.setActive(activeEntry.slug, allowAutoScroll);
+		}
 
-    init() {
-        const scrollParent = this.closest<HTMLElement>(".toc-scroll");
-        this.tocEl = scrollParent ?? this;
+		private setActive(slug: string, allowAutoScroll: boolean) {
+			if (this.activeSlug === slug) return;
+			this.activeSlug = slug;
 
-        this.tocEl.addEventListener("click", this.handleAnchorClick, {
-            capture: true,
-        });
+			let activeLink: HTMLAnchorElement | null = null;
+			for (const entry of this.entries) {
+				const isCurrent = entry.slug === slug;
+				entry.link.classList.toggle("is-active", isCurrent);
+				if (isCurrent) {
+					entry.link.setAttribute("aria-current", "location");
+					activeLink = entry.link;
+				} else {
+					entry.link.removeAttribute("aria-current");
+				}
+			}
 
-        this.activeIndicator = this.querySelector<HTMLElement>(".toc-active-indicator");
+			if (allowAutoScroll && activeLink && !this.isHovered) {
+				this.scrollLinkIntoViewIfNeeded(activeLink);
+			}
+		}
 
-        this.tocEntries = Array.from(
-            this.querySelectorAll<HTMLAnchorElement>("a[href^='#']")
-        );
+		private scrollLinkIntoViewIfNeeded(link: HTMLAnchorElement) {
+			const container = this.scrollContainer;
+			if (!container) return;
 
-        if (this.tocEntries.length === 0) return;
+			const containerRect = container.getBoundingClientRect();
+			const linkRect = link.getBoundingClientRect();
+			const padding = 24;
 
-        this.sections = new Array(this.tocEntries.length);
-        this.headings = new Array(this.tocEntries.length);
-        for (let i = 0; i < this.tocEntries.length; i++) {
-            const id = decodeURIComponent(this.tocEntries[i].hash?.substring(1));
-            const heading = document.getElementById(id);
-            const section = heading?.parentElement;
-            if (heading instanceof HTMLElement && section instanceof HTMLElement) {
-                this.headings[i] = heading;
-                this.sections[i] = section;
-                this.headingIdxMap.set(id, i);
-            }
-        }
-        this.active = new Array(this.tocEntries.length).fill(false);
+			const isAbove = linkRect.top < containerRect.top + padding;
+			const isBelow = linkRect.bottom > containerRect.bottom - padding;
+			if (!isAbove && !isBelow) return;
 
-        this.sections.forEach((section) =>
-            this.observer.observe(section)
-        );
+			const offsetInContainer =
+				linkRect.top - containerRect.top + container.scrollTop;
+			const targetTop = Math.max(
+				0,
+				offsetInContainer - container.clientHeight * 0.35,
+			);
+			container.scrollTo({ top: targetTop, behavior: "smooth" });
+		}
 
-        this.fallback();
-        this.update();
-    };
+		private handleClick = (event: MouseEvent) => {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			const link = target.closest<HTMLAnchorElement>("a[data-toc-slug]");
+			if (!link) return;
 
-    disconnectedCallback() {
-        this.sections.forEach((section) =>
-            this.observer.unobserve(section)
-        );
-        this.observer.disconnect();
-        this.tocEl?.removeEventListener("click", this.handleAnchorClick);
-    };
-}
+			const slug = link.dataset.tocSlug;
+			if (!slug) return;
+			const heading = document.getElementById(slug);
+			if (!heading) return;
 
-if (!customElements.get("table-of-contents")) {
-    customElements.define("table-of-contents", TableOfContents);
-}
+			event.preventDefault();
+			event.stopPropagation();
+			this.measureTops();
+			const targetTop = Math.max(
+				0,
+				heading.getBoundingClientRect().top + window.scrollY - SCROLL_OFFSET,
+			);
+
+			this.lockUntil = Date.now() + 450;
+			this.setActive(slug, false);
+
+			const reducedMotion = window.matchMedia(
+				"(prefers-reduced-motion: reduce)",
+			).matches;
+			window.scrollTo({
+				top: targetTop,
+				behavior: reducedMotion ? "auto" : "smooth",
+			});
+
+			const nextUrl = `${window.location.pathname}${window.location.search}#${encodeURIComponent(slug)}`;
+			window.history.replaceState(null, "", nextUrl);
+
+			// Auto-collapse mobile TOC details after jumping
+			const mobileDetails = this.closest<HTMLDetailsElement>("details.toc-mobile");
+			if (mobileDetails) {
+				mobileDetails.open = false;
+			}
+		};
+	}
+
+	if (!customElements.get("table-of-contents")) {
+		customElements.define("table-of-contents", TableOfContents);
+	}
 </script>
