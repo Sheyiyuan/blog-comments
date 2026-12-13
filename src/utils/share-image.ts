@@ -1,3 +1,4 @@
+import { getImage } from "astro:assets";
 import path from "node:path";
 import { DEFAULT_SHARE_IMAGE, toAbsoluteUrl } from "@utils/plain-text";
 
@@ -6,8 +7,11 @@ const files = import.meta.glob<ImageMetadata>(
 	{ import: "default" },
 );
 
+const MAX_SHARE_IMAGE_WIDTH = 1200;
+
 /**
- * Resolve a content-relative image to the URL Astro will emit.
+ * Resolve a content-relative image to an optimized URL Astro will emit.
+ * Raster images are downscaled/compressed as JPEG for reliable social previews.
  * Missing files fall back to the site icon in `public/icons/01.png`.
  */
 export async function resolveShareImage(
@@ -31,5 +35,20 @@ export async function resolveShareImage(
 	}
 	const meta = await load();
 	if (!meta?.src) return fallback;
-	return toAbsoluteUrl(site, meta.src);
+
+	if (meta.format === "svg") {
+		return toAbsoluteUrl(site, meta.src);
+	}
+
+	const targetWidth =
+		meta.width && meta.width > MAX_SHARE_IMAGE_WIDTH
+			? MAX_SHARE_IMAGE_WIDTH
+			: meta.width;
+	const optimized = await getImage({
+		src: meta,
+		...(targetWidth ? { width: targetWidth } : {}),
+		format: "jpeg",
+		quality: 82,
+	});
+	return toAbsoluteUrl(site, optimized.src);
 }
