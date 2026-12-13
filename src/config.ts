@@ -128,13 +128,18 @@ export const navBarConfig: NavBarConfig = {
 	 *    { name: "GitHub", url: "https://github.com/<name>", external: true },
 	 */
 	links: [
-		LinkPreset.Home,
-		LinkPreset.About,
 		LinkPreset.Archive,
-		LinkPreset.Passage,
-		LinkPreset.Notes,
-		LinkPreset.Essays,
-		LinkPreset.Fiction,
+		{
+			name: "文集",
+			url: "/passage/",
+			children: [
+				LinkPreset.Passage,
+				LinkPreset.Notes,
+				LinkPreset.Essays,
+				LinkPreset.Fiction,
+			],
+		},
+		LinkPreset.About,
 		LinkPreset.Friends,
 	],
 };

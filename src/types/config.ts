@@ -146,6 +146,8 @@ export type NavBarLink = {
 	name: string;
 	url: string;
 	external?: boolean;
+	children?: (NavBarLink | LinkPreset)[];
+	dividerBefore?: boolean;
 };
 
 export type NavBarConfig = {
