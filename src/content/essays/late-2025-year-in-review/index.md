@@ -1,7 +1,7 @@
 ---
 published: 2026-02-02 14:45
 title: "迟到的2025年度总结"
-tags: ["随笔"]
+tags: ["年度总结", "成长"]
 pin: 0
 comments: true
 draft: false

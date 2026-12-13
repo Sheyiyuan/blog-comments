@@ -1,7 +1,7 @@
 ---
 published: 2026-10-05 20:35
 title: "国庆雨天游三叠泉记"
-tags: ["随笔"]
+tags: ["游记", "旅行"]
 pin: 0
 comments: true
 draft: false

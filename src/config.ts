@@ -222,10 +222,11 @@ export const friendsConfig: FriendsConfig = {
 			newTab: true,
 		},
 		{
-			name: "YinFeng's Blog",
-			url: "https://www.windchant.online/",
-			description: "记录生活点滴，分享技术干货",
-			avatar: "https://www.windchant.online/favicon/favicon.ico",
+			name: "Aentro",
+			url: "https://entropy622.github.io/",
+			description:
+				"香港中文大学（深圳）计算机科学与技术本科生。关注游戏开发、图形、Agent、Web。",
+			avatar: "https://entropy622.github.io/images/avatar.png",
 			newTab: true,
 		},
 		{
@@ -234,14 +235,14 @@ export const friendsConfig: FriendsConfig = {
 			description: "喜欢创作",
 			avatar: "https://bakkac-blog.pages.dev/kumiko-avatar.webp",
 			newTab: true,
-    },
-    {
+		},
+		{
 			name: "甘雨的狗",
 			url: "https://super-s-blog.pages.dev/",
 			description: "月相流转之间，我以我为锚点。",
 			avatar: "https://super-s-blog.pages.dev/image/favicon.ico",
 			newTab: true,
-      },
+		},
 		{
 			name: "冰霓の梦之旅",
 			url: "https://iceneoning-blog.pages.dev/",
