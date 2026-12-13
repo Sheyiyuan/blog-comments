@@ -139,6 +139,7 @@ export const navBarConfig: NavBarConfig = {
 				LinkPreset.Fiction,
 			],
 		},
+		{ name: "工坊", url: "/projects/" },
 		LinkPreset.About,
 		LinkPreset.Friends,
 	],

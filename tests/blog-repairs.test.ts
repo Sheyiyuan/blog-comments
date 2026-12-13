@@ -238,6 +238,7 @@ function collectRoutes(): Set<string> {
 		"/essays/",
 		"/fiction/",
 		"/archive/",
+		"/projects/",
 		"/about/",
 		"/links/",
 		"/rss.xml/",

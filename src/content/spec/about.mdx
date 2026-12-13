@@ -1,11 +1,7 @@
 import { Image } from 'astro:assets';
-import ToolGroup from '../../components/misc/ToolGroup.astro';
-import ToolCard from '../../components/misc/ToolCard.astro';
 import CollapsibleSection from '../../components/misc/CollapsibleSection.astro';
 import DailyFortune from '../../components/misc/DailyFortune.svelte';
 import Timeline from '../../components/misc/Timeline.astro';
-import EquipmentList from '../../components/misc/EquipmentList.astro';
-import KeyboardHeatmap from '../../components/misc/KeyboardHeatmap.astro';
 
 import statusSvg from './images/status.svg';
 import hanpaiPng from './images/hanpai.png';
@@ -66,18 +62,9 @@ import hanpaiPng from './images/hanpai.png';
   </div>
 </CollapsibleSection>
 
-## 牢社的生产力工坊
+## 作品与装备
 
-<EquipmentList />
-
-### 指尖轨迹
-
-<div style="display: flex; align-items: center; gap: 14px; margin: 12px 0 16px;">
-  <img src="/icons/22.webp" alt="努力敲代码" width="68" height="68" style="width: 68px; height: 68px; margin: 0; flex-shrink: 0; object-fit: contain;" />
-  <p style="margin: 0;">顺手给自己折腾了一个只统计按天击键次数的轻量小工具 <a href="https://github.com/Sheyiyuan/keycount" target="_blank" rel="noopener noreferrer">Keycount</a>（不记录按键顺序和内容，放心不会把密码打上去），用来把日常敲代码、写字和瞎折腾的痕迹汇总成一张键盘热力图：</p>
-</div>
-
-<KeyboardHeatmap />
+我折腾过的开源项目、骰娘插件、二创小玩具，以及日常在用的软硬件装备和 Keycount 键盘热力图，都已经单独整理到了 [牢社的生产力工坊](/projects/)，欢迎去逛逛。
 
 ## 关于本站
 

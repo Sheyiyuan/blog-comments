@@ -1,0 +1,244 @@
+---
+import EquipmentList from "@components/misc/EquipmentList.astro";
+import KeyboardHeatmap from "@components/misc/KeyboardHeatmap.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { url } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
+import { projectGroups, type ProjectStatus } from "@/constants/projects";
+
+const pageTitle = "工坊";
+const pageDescription =
+	"社亦园的个人作品、参与项目、日常装备与键盘敲击热力图。";
+
+const statusBadgeClass: Record<ProjectStatus, string> = {
+	active:
+		"bg-[var(--btn-regular-bg)] text-[var(--primary)] border border-[var(--primary)]/20",
+	collab:
+		"bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20",
+	toy: "bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/20",
+	archive:
+		"bg-black/5 dark:bg-white/10 text-50 border border-black/10 dark:border-white/10",
+};
+---
+
+<MainGridLayout title={pageTitle} description={pageDescription}>
+	<div class="flex flex-col gap-4 mb-4">
+		<!-- 页面头部 -->
+		<section
+			class="card-base onload-animation rounded-[var(--radius-large)] px-6 md:px-9 py-6"
+			style="animation-delay: var(--content-delay);"
+		>
+			<span data-pagefind-meta="title" class="sr-only">{pageTitle}</span>
+			<div class="flex flex-wrap items-center justify-between gap-4">
+				<div class="flex items-center gap-3.5 min-w-0">
+					<img
+						src={url("/icons/30.webp")}
+						alt="干劲满满"
+						width="64"
+						height="64"
+						class="w-14 h-14 md:w-16 md:h-16 shrink-0 object-contain select-none transition-transform duration-200 hover:scale-110 hover:-rotate-3"
+						decoding="async"
+					/>
+					<div class="min-w-0">
+						<h1
+							class="font-bold text-2xl md:text-3xl text-90 relative pl-4
+								before:w-1.5 before:h-6 before:rounded-full before:bg-[var(--primary)]
+								before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2"
+						>
+							牢社的生产力工坊
+						</h1>
+						<p class="text-75 text-sm md:text-base mt-1.5">
+							这里收着折腾出来的软件、骰娘插件与小玩具，以及每天顺手在用的家伙事儿。
+						</p>
+					</div>
+				</div>
+				<a
+					href={url("/about/")}
+					class="btn-regular rounded-lg h-9 px-3.5 text-sm gap-1.5 shrink-0"
+				>
+					<span>关于我与半拍</span>
+					<Icon name="material-symbols:chevron-right-rounded" class="text-lg" />
+				</a>
+			</div>
+		</section>
+
+		<!-- 作品分组卡片墙 -->
+		{
+			projectGroups.map((group, groupIndex) => (
+				<section
+					class="card-base onload-animation rounded-[var(--radius-large)] px-6 md:px-9 py-6"
+					style={`animation-delay: calc(var(--content-delay) + ${(groupIndex + 1) * 50}ms);`}
+				>
+					<div class="flex items-center justify-between gap-3 mb-4">
+						<div>
+							<h2
+								class="font-bold text-lg md:text-xl text-90 relative pl-3.5
+									before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
+									before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2"
+							>
+								{group.title}
+							</h2>
+							<p class="text-50 text-xs md:text-sm mt-1 pl-3.5">{group.subtitle}</p>
+						</div>
+						{group.sticker && (
+							<img
+								src={url(group.sticker)}
+								alt={group.stickerAlt || group.title}
+								width="48"
+								height="48"
+								class="w-11 h-11 md:w-12 md:h-12 shrink-0 object-contain select-none transition-transform duration-200 hover:scale-110 hover:rotate-3"
+								loading="lazy"
+								decoding="async"
+							/>
+						)}
+					</div>
+
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+						{group.items.map((item) => (
+							<article class="project-card group rounded-xl p-4 flex flex-col justify-between gap-3.5 border border-black/[0.08] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.03] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--primary)]/40 hover:shadow-md">
+								<div class="flex flex-col gap-2.5">
+									<div class="flex items-start justify-between gap-2">
+										<div class="flex items-center gap-2.5 min-w-0">
+											<span class="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--primary)]">
+												<Icon name={item.icon} class="text-xl" />
+											</span>
+											<h3 class="font-bold text-base text-90 truncate group-hover:text-[var(--primary)] transition-colors">
+												{item.name}
+											</h3>
+										</div>
+										<span
+											class:list={[
+												"shrink-0 text-[0.7rem] font-medium px-2 py-0.5 rounded-full leading-5",
+												statusBadgeClass[item.status],
+											]}
+										>
+											{item.statusLabel}
+										</span>
+									</div>
+
+									<p class="text-75 text-sm leading-relaxed">{item.tagline}</p>
+								</div>
+
+								<div class="flex flex-col gap-3 pt-1">
+									<div class="flex flex-wrap gap-1.5">
+										{item.tags.map((tag) => (
+											<span class="text-xs px-2 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.06] text-50">
+												{tag}
+											</span>
+										))}
+									</div>
+
+									<div class="flex flex-wrap items-center gap-2 pt-1 border-t border-black/[0.06] dark:border-white/[0.06]">
+										{item.repo && (
+											<a
+												href={item.repo}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="inline-flex items-center gap-1.5 text-xs font-medium text-75 hover:text-[var(--primary)] transition-colors px-2 py-1 -ml-2 rounded-md hover:bg-[var(--btn-plain-bg-hover)]"
+											>
+												<Icon name="fa6-brands:github" class="text-sm" />
+												<span>GitHub</span>
+												<Icon
+													name="fa6-solid:arrow-up-right-from-square"
+													class="text-[0.65rem] opacity-55"
+												/>
+											</a>
+										)}
+										{item.link && (
+											<a
+												href={item.link}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="inline-flex items-center gap-1 text-xs font-medium text-75 hover:text-[var(--primary)] transition-colors px-2 py-1 rounded-md hover:bg-[var(--btn-plain-bg-hover)]"
+											>
+												<span>{item.linkLabel || "更多链接"}</span>
+												<Icon
+													name="fa6-solid:arrow-up-right-from-square"
+													class="text-[0.65rem] opacity-55"
+												/>
+											</a>
+										)}
+										{item.postUrl && (
+											<a
+												href={url(item.postUrl)}
+												class="inline-flex items-center gap-1 text-xs font-medium text-[var(--primary)] hover:opacity-80 transition-opacity px-2 py-1 rounded-md hover:bg-[var(--btn-plain-bg-hover)] ml-auto"
+											>
+												<span>{item.postLabel || "相关文章"}</span>
+												<Icon
+													name="material-symbols:chevron-right-rounded"
+													class="text-base"
+												/>
+											</a>
+										)}
+									</div>
+								</div>
+							</article>
+						))}
+					</div>
+				</section>
+			))
+		}
+
+		<!-- 装备与指尖轨迹（从扉页迁移） -->
+		<section
+			class="card-base onload-animation rounded-[var(--radius-large)] px-6 md:px-9 py-6"
+			style={`animation-delay: calc(var(--content-delay) + ${(projectGroups.length + 1) * 50}ms);`}
+		>
+			<div class="flex items-center justify-between gap-3 mb-4">
+				<div>
+					<h2
+						class="font-bold text-lg md:text-xl text-90 relative pl-3.5
+							before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
+							before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2"
+					>
+						常用装备与工具
+					</h2>
+					<p class="text-50 text-xs md:text-sm mt-1 pl-3.5">
+						日常写代码、记笔记和折腾系统的软硬件环境
+					</p>
+				</div>
+				<img
+					src={url("/icons/26.webp")}
+					alt="端着咖啡"
+					width="48"
+					height="48"
+					class="w-11 h-11 md:w-12 md:h-12 shrink-0 object-contain select-none transition-transform duration-200 hover:scale-110 hover:-rotate-3"
+					loading="lazy"
+					decoding="async"
+				/>
+			</div>
+
+			<div class="prose dark:prose-invert max-w-none custom-md">
+				<EquipmentList />
+			</div>
+
+			<div class="mt-8 pt-6 border-t border-black/10 dark:border-white/10">
+				<h3 class="font-bold text-base md:text-lg text-90 mb-3">指尖轨迹</h3>
+				<div class="flex items-center gap-3.5 mb-4">
+					<img
+						src={url("/icons/22.webp")}
+						alt="努力敲代码"
+						width="64"
+						height="64"
+						class="w-16 h-16 shrink-0 object-contain"
+						loading="lazy"
+						decoding="async"
+					/>
+					<p class="text-75 text-sm leading-relaxed m-0">
+						用自己写的轻量小工具{" "}
+						<a
+							href="https://github.com/Sheyiyuan/keycount"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="text-[var(--primary)] font-medium underline decoration-dashed underline-offset-4"
+						>
+							Keycount
+						</a>
+						（只统计按天击键次数，不记录按键顺序和内容）汇总出的日常敲代码与写字热力图：
+					</p>
+				</div>
+				<KeyboardHeatmap />
+			</div>
+		</section>
+	</div>
+</MainGridLayout>
