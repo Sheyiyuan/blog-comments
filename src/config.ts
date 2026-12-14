@@ -244,6 +244,20 @@ export const friendsConfig: FriendsConfig = {
 			avatar: "https://iceneoning-blog.pages.dev/favicon/favicon-192.png",
 			newTab: true,
 		},
+		{
+			name: "ZeroLNauN",
+			url: "https://zerolnaun.top/",
+			description: "QUIETLY MAKING THINGS · Ciallo～(∠・ω< )⌒★",
+			avatar: "https://zerolnaun.top/assets/milk-frog-avatar.jpg",
+			newTab: true,
+		},
+		{
+			name: "降星驰",
+			url: "https://space.bilibili.com/108753930",
+			description: "淋过雨的人，想为别人撑伞。",
+			avatar: "/images/friends/jiangxingchi.webp",
+			newTab: true,
+		},
 	],
 };
 
