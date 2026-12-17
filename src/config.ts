@@ -108,6 +108,7 @@ export const navBarConfig: NavBarConfig = {
 	 *    { name: "GitHub", url: "https://github.com/<name>", external: true },
 	 */
 	links: [
+		LinkPreset.About,
 		LinkPreset.Archive,
 		{
 			name: "文集",
@@ -120,7 +121,6 @@ export const navBarConfig: NavBarConfig = {
 			],
 		},
 		{ name: "工坊", url: "/projects/" },
-		LinkPreset.About,
 		LinkPreset.Friends,
 	],
 };

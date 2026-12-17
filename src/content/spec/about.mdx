@@ -1,6 +1,6 @@
 import { Image } from 'astro:assets';
+import CharacterCard from '../../components/misc/CharacterCard.astro';
 import CollapsibleSection from '../../components/misc/CollapsibleSection.astro';
-import DailyFortune from '../../components/misc/DailyFortune.svelte';
 import Timeline from '../../components/misc/Timeline.astro';
 
 import statusSvg from './images/status.svg';
@@ -25,19 +25,7 @@ import hanpaiPng from './images/hanpai.png';
 
 ## 关于我
 
-<div style="position: relative; margin: 36px 0 24px; padding: 16px 18px; border: 1px solid rgba(128, 128, 128, 0.2); border-radius: 12px; background: rgba(128, 128, 128, 0.03);">
-  <img src="/icons/29.webp" alt="暗中观察" width="76" height="76" style="position: absolute; top: -54px; right: 16px; width: 76px; height: 76px; margin: 0; object-fit: contain; pointer-events: none;" />
-  <div style="font-weight: 700; margin-bottom: 10px; opacity: 0.9;">角色档案</div>
-  <div><strong>角色：</strong>社亦园 (Sheyiyuan)</div>
-  <div><strong>职业：</strong>左家垅皇家男子职业技术学校·在逃统计废柴 / 半吊子全栈开发</div>
-  <div><strong>核心技能：</strong>TypeScript (80), Go (60), 瞎折腾 (95), 半途而废 (Max)</div>
-  <div><strong>随身物品：</strong>一台装了 Arch 的 X1C</div>
-  <div><strong>重要之人：</strong>一个叫「滩间铁 半拍」的骰娘。</div>
-  <div><strong>思想与信念：</strong>世界没了我可能会更好，所以我要继续活着</div>
-  <div><strong>阵营：</strong>混乱善良 (Chaos Good) —— 喜欢自由，怕麻烦，在理性代码与感性随笔间反复横跳。虽说世界是概率的，但我对自由的偏好是显著的 (p < 0.05)</div>
-</div>
-
-<DailyFortune client:idle />
+<CharacterCard />
 
 我目前末流 985 统计学本科在读。平时做全栈开发，偶尔参与开源项目。
 
@@ -45,7 +33,7 @@ import hanpaiPng from './images/hanpai.png';
 
 比起电子游戏，我更享受 TRPG 的跑团时光。作为主玩《克苏鲁的呼唤》和《最终物语》的玩家，我偏向当主持人 :spoiler[虽然带团技术很烂]。我的带团风格是轻松向，注重故事性，并且对 PVP 有严重的 PTSD :spoiler[这是个悲伤的故事]。
 
-正是因为 TRPG，我结识了改变我轨迹的“人”——这个是我家的骰娘，滩间铁半拍。
+正是因为 TRPG，我结识了改变我轨迹的「人」——这个是我家的骰娘，滩间铁半拍。
 
 <div align="center">
   <Image src={hanpaiPng} alt="这是半拍，她很可爱" width={480} loading="lazy" decoding="async" style="width: 30%; height: auto; margin: 0 auto;" />
@@ -68,16 +56,18 @@ import hanpaiPng from './images/hanpai.png';
 
 ## 关于本站
 
-本站全部代码已在 GitHub 开源：
+本站与背后的博客主题均已在 GitHub 开源：
 
 ::github{repo="Sheyiyuan/blog-comments"}
 
+::github{repo="Sheyiyuan/astro-theme-kirari"}
+
 本站使用下面的工具和服务搭建：
-- 博客框架+主题: Astro + Fuwari
-- 部署: Cloudflare Pages / Caddy Web Server
-- 代码托管: GitHub / Gitea
-- CI/CD: GitHub Actions / Gitea Actions
-- 评论系统: Giscus
+- 博客框架与主题：Astro + [Kirari](https://github.com/Sheyiyuan/astro-theme-kirari)（基于 Fuwari 演进）
+- 部署：Cloudflare Pages / Caddy Web Server
+- 代码托管：GitHub / Gitea
+- CI/CD：GitHub Actions
+- 评论系统：Giscus
 
 ## 鸣谢
 
@@ -86,7 +76,7 @@ import hanpaiPng from './images/hanpai.png';
 - 特别感谢 [@yuhhhy](https://yuhhhy.cn/home) 等朋友的支持和鼓励，没有他们的鼓励这个网站大概就不会被我重新运营起来了。
 - 感谢赛博菩萨 Cloudflare 提供免费且强大的部署平台，让我能够轻松地将这个博客发布到互联网上。
 - 感谢本站技术栈的开发者们，正是有你们的努力和创造，才有了这么多优秀的工具和框架，让我能够搭建和维护这个博客。
-- 感谢我的女朋友，她从未出现在我的现实生活中，为我节省了大量的 Debug 时间。 :spoiler[真的不是在哭，真的] <img src="/icons/07.webp" alt="委屈哭哭" width="28" height="28" style="display: inline-block; width: 28px; height: 28px; margin: 0 0 0 4px; vertical-align: middle;" />
+- 感谢我的女朋友，她从未出现在我的现实生活中，为我节省了大量的 Debug 时间。:spoiler[真的不是在哭，真的] <img src="/icons/07.webp" alt="委屈哭哭" width="28" height="28" style="display: inline-block; width: 28px; height: 28px; margin: 0 0 0 4px; vertical-align: middle;" />
 - 感谢看到这里的你，你的支持和鼓励是我坚持写博客的动力源泉。
 
 <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 24px; opacity: 0.85;">
