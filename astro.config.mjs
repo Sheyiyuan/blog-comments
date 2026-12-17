@@ -38,6 +38,82 @@ import {
 // https://astro.build/config
 const site = process.env.ASTRO_SITE ?? "https://blog.sheyiyuan.com/";
 const outDir = process.env.ASTRO_OUT_DIR ?? "./dist";
+const isDev =
+	process.argv.includes("dev") || process.env.NODE_ENV === "development";
+
+const devContentHmrPlugin = {
+	name: "kirari-dev-content-hmr",
+	apply: "serve",
+	configureServer(server) {
+		const rootSrc = `${server.config.root.replace(/\\/g, "/").replace(/\/+$/, "")}/src/`;
+		// Astro 5 + Vite 6 dev server can miss subdirectories under src/ outside content collections;
+		// explicitly register src/ so component, page, and constant edits always trigger HMR.
+		server.watcher.add(rootSrc.replace(/\/$/, ""));
+		const ssrWatchExts = [
+			".astro",
+			".mdx",
+			".md",
+			".ts",
+			".tsx",
+			".js",
+			".mjs",
+		];
+		let reloadTimer = null;
+
+		const scheduleReload = () => {
+			if (reloadTimer) clearTimeout(reloadTimer);
+			reloadTimer = setTimeout(() => {
+				reloadTimer = null;
+				server.ws.send({ type: "full-reload", path: "*" });
+			}, 60);
+		};
+
+		const handleFileChange = (changedPath) => {
+			const normalized = changedPath.replace(/\\/g, "/");
+			if (!normalized.startsWith(rootSrc)) return;
+			if (!ssrWatchExts.some((ext) => normalized.endsWith(ext))) return;
+
+			const ssrGraph = server.environments?.ssr?.moduleGraph;
+			const graphs = [ssrGraph, server.moduleGraph].filter(Boolean);
+			const timestamp = Date.now();
+			let invalidatedAny = false;
+
+			for (const graph of graphs) {
+				const seen = new Set();
+				const directMods = graph.getModulesByFile(normalized);
+				if (directMods) {
+					for (const mod of directMods) {
+						graph.invalidateModule(mod, seen, timestamp, true);
+						invalidatedAny = true;
+					}
+				}
+
+				for (const mod of graph.idToModuleMap.values()) {
+					const id = mod.id;
+					if (!id) continue;
+					if (
+						id.includes("astroPropagatedAssets") ||
+						id.includes("astroRenderContent") ||
+						id.includes("astro:content-layer-deferred-module") ||
+						id.includes("content-modules.mjs")
+					) {
+						graph.invalidateModule(mod, seen, timestamp, true);
+						invalidatedAny = true;
+					}
+				}
+			}
+
+			// Vite 6 ssrLoadModule caches evaluated exports in _ssrCompatModuleRunner (hmr: false)
+			if (invalidatedAny || normalized.includes("/src/content/")) {
+				server._ssrCompatModuleRunner?.clearCache?.();
+				scheduleReload();
+			}
+		};
+
+		server.watcher.on("change", handleFileChange);
+		server.watcher.on("add", handleFileChange);
+	},
+};
 
 export default defineConfig({
 	site,
@@ -56,12 +132,15 @@ export default defineConfig({
 			// when the Tailwind class `transition-all` is used
 			containers: ["#swup-content", "#toc"],
 			smoothScrolling: true,
-			cache: true,
-			preload: true,
+			cache: !isDev,
+			preload: !isDev,
 			accessibility: true,
 			updateHead: {
 				awaitAssets: true,
-				persistAssets: true,
+				persistAssets: !isDev,
+				persistTags: isDev
+					? 'style[data-vite-dev-id], script[src="/@vite/client"]'
+					: false,
 			},
 			updateBodyClass: false,
 			globalInstance: true,
@@ -181,6 +260,7 @@ export default defineConfig({
 		],
 	},
 	vite: {
+		plugins: [devContentHmrPlugin],
 		build: {
 			rollupOptions: {
 				onwarn(warning, warn) {
