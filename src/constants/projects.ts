@@ -5,7 +5,12 @@ export interface ProjectItem {
 	tagline: string;
 	status: ProjectStatus;
 	statusLabel: string;
+	/** 兜底 Iconify 图标名（未配置 iconUrl 或图片加载失败时显示） */
 	icon: string;
+	/** 项目真实图标地址：支持完整外链 URL（https://...）或 public/ 下站内路径（如 /images/projects/zero-beat.webp） */
+	iconUrl?: string;
+	/** 可选：图片展示模式，默认 contain（适合透明底 Logo），cover 适合方形头像/全幅图标 */
+	iconFit?: "contain" | "cover";
 	tags: string[];
 	repo?: string;
 	link?: string;
@@ -38,6 +43,8 @@ export const projectGroups: ProjectGroup[] = [
 				status: "active",
 				statusLabel: "主力迭代",
 				icon: "material-symbols:music-note-rounded",
+				iconUrl: "/images/projects/zero-beat.webp",
+				iconFit: "cover",
 				tags: ["Go", "Flutter", "TUI", "Monorepo"],
 				repo: "https://github.com/Sheyiyuan/zero-beat",
 				link: "https://github.com/Sheyiyuan/zero-beat-tui",
@@ -50,6 +57,7 @@ export const projectGroups: ProjectGroup[] = [
 				status: "active",
 				statusLabel: "主力迭代",
 				icon: "material-symbols:smart-toy-outline-rounded",
+				iconUrl: "/images/projects/half-pi.svg",
 				tags: ["Go", "AI Agent", "自托管"],
 				repo: "https://github.com/Sheyiyuan/half-pi",
 			},
@@ -60,6 +68,7 @@ export const projectGroups: ProjectGroup[] = [
 				status: "active",
 				statusLabel: "近期新作",
 				icon: "material-symbols:description-outline-rounded",
+				iconUrl: "/images/projects/dsh-reversume.svg",
 				tags: ["TypeScript", "Typst", "AI Copilot"],
 				repo: "https://github.com/Sheyiyuan/dsh-reversume",
 				postUrl: "/posts/how-to-get-better-resume-by-ai/",
@@ -91,6 +100,8 @@ export const projectGroups: ProjectGroup[] = [
 				status: "active",
 				statusLabel: "开源主题",
 				icon: "material-symbols:palette-outline",
+				iconUrl: "/images/projects/astro-theme-kirari.webp",
+				iconFit: "cover",
 				tags: ["Astro", "Tailwind", "博客主题"],
 				repo: "https://github.com/Sheyiyuan/astro-theme-kirari",
 				link: "https://github.com/Sheyiyuan/create-kirari",
@@ -112,6 +123,8 @@ export const projectGroups: ProjectGroup[] = [
 				status: "active",
 				statusLabel: "CLI 工具",
 				icon: "material-symbols:search-check-2-outline-rounded",
+				iconUrl: "/images/projects/bonii.svg",
+				iconFit: "cover",
 				tags: ["Rust", "CLI"],
 				repo: "https://github.com/Sheyiyuan/bonii",
 			},
@@ -122,15 +135,18 @@ export const projectGroups: ProjectGroup[] = [
 				status: "active",
 				statusLabel: "桌面工具",
 				icon: "material-symbols:rocket-launch-outline-rounded",
+				iconUrl: "/images/projects/godoit.webp",
+				iconFit: "cover",
 				tags: ["Go", "Godot", "跨平台"],
 				repo: "https://github.com/Sheyiyuan/GoDoIt",
 			},
 			{
 				name: "unix-configs",
-				tagline: "自用 *nix 系统配置与自动化脚本合集，随机器同步维护。",
+				tagline: "点击体验牢社的散装 NixOS",
 				status: "active",
 				statusLabel: "Dotfiles",
 				icon: "material-symbols:terminal-rounded",
+				iconUrl: "/images/projects/unix-configs.webp",
 				tags: ["Shell", "Arch Linux", "Dotfiles"],
 				repo: "https://github.com/Sheyiyuan/unix-configs",
 			},
@@ -150,6 +166,7 @@ export const projectGroups: ProjectGroup[] = [
 				status: "collab",
 				statusLabel: "参与共建",
 				icon: "material-symbols:forum-outline-rounded",
+				iconUrl: "/images/projects/tuanchat.webp",
 				tags: ["React", "TypeScript", "TRPG"],
 				repo: "https://github.com/starrybamboo/tuan-chat-web",
 				postUrl: "/posts/what-tuanchat-told-us/",
@@ -171,6 +188,8 @@ export const projectGroups: ProjectGroup[] = [
 				status: "active",
 				statusLabel: "插件合集",
 				icon: "material-symbols:extension-outline-rounded",
+				iconUrl: "/images/projects/sealdice.webp",
+				iconFit: "cover",
 				tags: ["TypeScript", "SealDice", "CoC"],
 				repo: "https://github.com/Sheyiyuan/Dice_Plug-in",
 				link: "https://github.com/Sheyiyuan/FileHelperForSeal",
@@ -192,6 +211,8 @@ export const projectGroups: ProjectGroup[] = [
 				status: "archive",
 				statusLabel: "经典代表作",
 				icon: "material-symbols:headphones-rounded",
+				iconUrl: "/images/projects/half-beat-player.webp",
+				iconFit: "cover",
 				tags: ["Wails", "React", "Go"],
 				repo: "https://github.com/Sheyiyuan/Half-Beat-Player",
 			},
@@ -202,6 +223,8 @@ export const projectGroups: ProjectGroup[] = [
 				status: "toy",
 				statusLabel: "二创玩具",
 				icon: "material-symbols:sentiment-satisfied-outline-rounded",
+				iconUrl: "/images/projects/shyerimeme.webp",
+				iconFit: "cover",
 				tags: ["Vue", "表情包", "同人"],
 				repo: "https://github.com/Sheyiyuan/ShyeriMeme",
 			},
@@ -212,6 +235,8 @@ export const projectGroups: ProjectGroup[] = [
 				status: "toy",
 				statusLabel: "二创改造",
 				icon: "material-symbols:draw-outline-rounded",
+				iconUrl: "/images/projects/anan-sketchbook.webp",
+				iconFit: "cover",
 				tags: ["Python", "跨平台", "同人"],
 				repo: "https://github.com/Sheyiyuan/Anan-s-Sketchbook-Chat-Box",
 				link: "https://github.com/SheyiyuanTan90/Anan-s-Sketchbook-API",

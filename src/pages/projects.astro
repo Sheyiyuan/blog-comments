@@ -10,19 +10,19 @@ const pageTitle = "工坊";
 const pageDescription =
 	"社亦园的个人作品、参与项目、日常装备与键盘敲击热力图。";
 
-const statusBadgeClass: Record<ProjectStatus, string> = {
-	active:
-		"bg-[var(--btn-regular-bg)] text-[var(--primary)] border border-[var(--primary)]/20",
-	collab:
-		"bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20",
-	toy: "bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/20",
-	archive:
-		"bg-black/5 dark:bg-white/10 text-50 border border-black/10 dark:border-white/10",
+const statusDotClass: Record<ProjectStatus, string> = {
+	active: "bg-[var(--primary)]",
+	collab: "bg-emerald-500",
+	toy: "bg-amber-500",
+	archive: "bg-black/30 dark:bg-white/30",
 };
+
+let cardDelay = 1;
+const delayStep = 40;
 ---
 
 <MainGridLayout title={pageTitle} description={pageDescription}>
-	<div class="flex flex-col gap-4 mb-4">
+	<div class="flex flex-col gap-6 mb-4">
 		<!-- 页面头部 -->
 		<section
 			class="card-base onload-animation rounded-[var(--radius-large)] px-6 md:px-9 py-6"
@@ -62,137 +62,175 @@ const statusBadgeClass: Record<ProjectStatus, string> = {
 			</div>
 		</section>
 
-		<!-- 作品分组卡片墙 -->
+		<!-- 作品分组（独立毛玻璃卡片网格，消除套娃框感） -->
 		{
-			projectGroups.map((group, groupIndex) => (
-				<section
-					class="card-base onload-animation rounded-[var(--radius-large)] px-6 md:px-9 py-6"
-					style={`animation-delay: calc(var(--content-delay) + ${(groupIndex + 1) * 50}ms);`}
-				>
-					<div class="flex items-center justify-between gap-3 mb-4">
-						<div>
-							<h2
-								class="font-bold text-lg md:text-xl text-90 relative pl-3.5
-									before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
-									before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2"
-							>
-								{group.title}
-							</h2>
-							<p class="text-50 text-xs md:text-sm mt-1 pl-3.5">{group.subtitle}</p>
+			projectGroups.map((group) => (
+				<section class="flex flex-col gap-3.5">
+					<div class="flex items-end justify-between gap-3 px-2 md:px-3 pt-1">
+						<div class="min-w-0">
+							<div class="flex items-center gap-2.5">
+								<div class="w-1 h-5 bg-[var(--primary)] rounded-full shrink-0"></div>
+								<h2 class="font-bold text-xl md:text-2xl text-90">
+									{group.title}
+								</h2>
+							</div>
+							<p class="text-50 text-xs md:text-sm mt-1 pl-3.5">
+								{group.subtitle}
+							</p>
 						</div>
 						{group.sticker && (
 							<img
 								src={url(group.sticker)}
 								alt={group.stickerAlt || group.title}
-								width="48"
-								height="48"
-								class="w-11 h-11 md:w-12 md:h-12 shrink-0 object-contain select-none transition-transform duration-200 hover:scale-110 hover:rotate-3"
+								width="44"
+								height="44"
+								class="w-10 h-10 md:w-11 md:h-11 shrink-0 object-contain select-none transition-transform duration-200 hover:scale-110 hover:rotate-3"
 								loading="lazy"
 								decoding="async"
 							/>
 						)}
 					</div>
 
-					<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-						{group.items.map((item) => (
-							<article class="project-card group rounded-xl p-4 flex flex-col justify-between gap-3.5 border border-black/[0.08] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.03] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--primary)]/40 hover:shadow-md">
-								<div class="flex flex-col gap-2.5">
-									<div class="flex items-start justify-between gap-2">
-										<div class="flex items-center gap-2.5 min-w-0">
-											<span class="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--primary)]">
-												<Icon name={item.icon} class="text-xl" />
-											</span>
-											<h3 class="font-bold text-base text-90 truncate group-hover:text-[var(--primary)] transition-colors">
-												{item.name}
-											</h3>
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+						{group.items.map((item) => {
+							const primaryHref = item.repo || item.link;
+							const resolvedIconUrl = item.iconUrl
+								? item.iconUrl.startsWith("/")
+									? url(item.iconUrl)
+									: item.iconUrl
+								: "";
+							const iconFit = item.iconFit ?? "contain";
+							return (
+								<article
+									class="project-card card-base onload-animation group rounded-[var(--radius-large)] px-5 py-4 md:px-6 md:py-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5"
+									style={`animation-delay: calc(var(--content-delay) + ${Math.min(cardDelay++, 10) * delayStep}ms);`}
+								>
+									<div class="flex flex-col gap-3">
+										<div class="flex items-start justify-between gap-3">
+											<div class="flex items-center gap-3 min-w-0">
+												<span
+													class:list={[
+														"w-10 h-10 rounded-xl shrink-0 relative overflow-hidden flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--primary)] transition-transform duration-200 group-hover:scale-105",
+														resolvedIconUrl && iconFit === "contain"
+															? "p-1.5"
+															: "",
+													]}
+												>
+													{resolvedIconUrl ? (
+														<>
+															<img
+																src={resolvedIconUrl}
+																alt={`${item.name} 图标`}
+																width="40"
+																height="40"
+																loading="lazy"
+																decoding="async"
+																class:list={[
+																	"w-full h-full select-none",
+																	iconFit === "cover"
+																		? "object-cover"
+																		: "object-contain",
+																]}
+																onerror="this.style.display='none';const fb=this.nextElementSibling;if(fb){fb.classList.remove('hidden');fb.classList.add('flex');}"
+															/>
+															<span class="hidden items-center justify-center w-full h-full">
+																<Icon name={item.icon} class="text-[1.35rem]" />
+															</span>
+														</>
+													) : (
+														<Icon name={item.icon} class="text-[1.35rem]" />
+													)}
+												</span>
+												<div class="min-w-0">
+													{primaryHref ? (
+														<a
+															href={primaryHref}
+															target="_blank"
+															rel="noopener noreferrer"
+															class="inline-flex items-center gap-1 max-w-full font-bold text-base md:text-[1.05rem] text-90 group-hover:text-[var(--primary)] transition-colors"
+														>
+															<span class="truncate">{item.name}</span>
+															<Icon
+																name="material-symbols:arrow-outward-rounded"
+																class="text-base text-30 shrink-0 group-hover:text-[var(--primary)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+															/>
+														</a>
+													) : (
+														<h3 class="font-bold text-base md:text-[1.05rem] text-90 truncate">
+															{item.name}
+														</h3>
+													)}
+													<div class="flex items-center gap-1.5 mt-0.5 text-xs text-50">
+														<span
+															class:list={[
+																"w-1.5 h-1.5 rounded-full shrink-0",
+																statusDotClass[item.status],
+															]}
+															aria-hidden="true"
+														></span>
+														<span>{item.statusLabel}</span>
+													</div>
+												</div>
+											</div>
 										</div>
-										<span
-											class:list={[
-												"shrink-0 text-[0.7rem] font-medium px-2 py-0.5 rounded-full leading-5",
-												statusBadgeClass[item.status],
-											]}
-										>
-											{item.statusLabel}
-										</span>
+
+										<p class="text-75 text-sm leading-relaxed">
+											{item.tagline}
+										</p>
 									</div>
 
-									<p class="text-75 text-sm leading-relaxed">{item.tagline}</p>
-								</div>
+									<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-1">
+										<div class="text-xs font-mono text-50 truncate max-w-full">
+											{item.tags.join(" · ")}
+										</div>
 
-								<div class="flex flex-col gap-3 pt-1">
-									<div class="flex flex-wrap gap-1.5">
-										{item.tags.map((tag) => (
-											<span class="text-xs px-2 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.06] text-50">
-												{tag}
-											</span>
-										))}
+										<div class="flex items-center gap-1.5 ml-auto shrink-0">
+											{item.link && item.repo && (
+												<a
+													href={item.link}
+													target="_blank"
+													rel="noopener noreferrer"
+													class="inline-flex items-center gap-1 text-xs font-medium text-75 hover:text-[var(--primary)] transition-colors px-2.5 py-1 rounded-lg bg-[var(--btn-regular-bg)] hover:bg-[var(--btn-regular-bg-hover)]"
+												>
+													<span>{item.linkLabel || "更多"}</span>
+													<Icon
+														name="fa6-solid:arrow-up-right-from-square"
+														class="text-[0.6rem] opacity-60"
+													/>
+												</a>
+											)}
+											{item.postUrl && (
+												<a
+													href={url(item.postUrl)}
+													class="inline-flex items-center gap-0.5 text-xs font-semibold text-[var(--primary)] transition-colors px-2.5 py-1 rounded-lg bg-[var(--btn-regular-bg)] hover:bg-[var(--btn-regular-bg-hover)]"
+												>
+													<span>{item.postLabel || "相关文章"}</span>
+													<Icon
+														name="material-symbols:chevron-right-rounded"
+														class="text-base"
+													/>
+												</a>
+											)}
+										</div>
 									</div>
-
-									<div class="flex flex-wrap items-center gap-2 pt-1 border-t border-black/[0.06] dark:border-white/[0.06]">
-										{item.repo && (
-											<a
-												href={item.repo}
-												target="_blank"
-												rel="noopener noreferrer"
-												class="inline-flex items-center gap-1.5 text-xs font-medium text-75 hover:text-[var(--primary)] transition-colors px-2 py-1 -ml-2 rounded-md hover:bg-[var(--btn-plain-bg-hover)]"
-											>
-												<Icon name="fa6-brands:github" class="text-sm" />
-												<span>GitHub</span>
-												<Icon
-													name="fa6-solid:arrow-up-right-from-square"
-													class="text-[0.65rem] opacity-55"
-												/>
-											</a>
-										)}
-										{item.link && (
-											<a
-												href={item.link}
-												target="_blank"
-												rel="noopener noreferrer"
-												class="inline-flex items-center gap-1 text-xs font-medium text-75 hover:text-[var(--primary)] transition-colors px-2 py-1 rounded-md hover:bg-[var(--btn-plain-bg-hover)]"
-											>
-												<span>{item.linkLabel || "更多链接"}</span>
-												<Icon
-													name="fa6-solid:arrow-up-right-from-square"
-													class="text-[0.65rem] opacity-55"
-												/>
-											</a>
-										)}
-										{item.postUrl && (
-											<a
-												href={url(item.postUrl)}
-												class="inline-flex items-center gap-1 text-xs font-medium text-[var(--primary)] hover:opacity-80 transition-opacity px-2 py-1 rounded-md hover:bg-[var(--btn-plain-bg-hover)] ml-auto"
-											>
-												<span>{item.postLabel || "相关文章"}</span>
-												<Icon
-													name="material-symbols:chevron-right-rounded"
-													class="text-base"
-												/>
-											</a>
-										)}
-									</div>
-								</div>
-							</article>
-						))}
+								</article>
+							);
+						})}
 					</div>
 				</section>
 			))
 		}
 
-		<!-- 装备与指尖轨迹（从扉页迁移） -->
-		<section
-			class="card-base onload-animation rounded-[var(--radius-large)] px-6 md:px-9 py-6"
-			style={`animation-delay: calc(var(--content-delay) + ${(projectGroups.length + 1) * 50}ms);`}
-		>
-			<div class="flex items-center justify-between gap-3 mb-4">
-				<div>
-					<h2
-						class="font-bold text-lg md:text-xl text-90 relative pl-3.5
-							before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
-							before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2"
-					>
-						常用装备与工具
-					</h2>
+		<!-- 装备与指尖轨迹 -->
+		<section class="flex flex-col gap-3.5">
+			<div class="flex items-end justify-between gap-3 px-2 md:px-3 pt-1">
+				<div class="min-w-0">
+					<div class="flex items-center gap-2.5">
+						<div class="w-1 h-5 bg-[var(--primary)] rounded-full shrink-0"></div>
+						<h2 class="font-bold text-xl md:text-2xl text-90">
+							常用装备与指尖轨迹
+						</h2>
+					</div>
 					<p class="text-50 text-xs md:text-sm mt-1 pl-3.5">
 						日常写代码、记笔记和折腾系统的软硬件环境
 					</p>
@@ -200,45 +238,53 @@ const statusBadgeClass: Record<ProjectStatus, string> = {
 				<img
 					src={url("/icons/26.webp")}
 					alt="端着咖啡"
-					width="48"
-					height="48"
-					class="w-11 h-11 md:w-12 md:h-12 shrink-0 object-contain select-none transition-transform duration-200 hover:scale-110 hover:-rotate-3"
+					width="44"
+					height="44"
+					class="w-10 h-10 md:w-11 md:h-11 shrink-0 object-contain select-none transition-transform duration-200 hover:scale-110 hover:-rotate-3"
 					loading="lazy"
 					decoding="async"
 				/>
 			</div>
 
-			<div class="prose dark:prose-invert max-w-none custom-md">
-				<EquipmentList />
-			</div>
-
-			<div class="mt-8 pt-6 border-t border-black/10 dark:border-white/10">
-				<h3 class="font-bold text-base md:text-lg text-90 mb-3">指尖轨迹</h3>
-				<div class="flex items-center gap-3.5 mb-4">
-					<img
-						src={url("/icons/22.webp")}
-						alt="努力敲代码"
-						width="64"
-						height="64"
-						class="w-16 h-16 shrink-0 object-contain"
-						loading="lazy"
-						decoding="async"
-					/>
-					<p class="text-75 text-sm leading-relaxed m-0">
-						用自己写的轻量小工具{" "}
-						<a
-							href="https://github.com/Sheyiyuan/keycount"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="text-[var(--primary)] font-medium underline decoration-dashed underline-offset-4"
-						>
-							Keycount
-						</a>
-						（只统计按天击键次数，不记录按键顺序和内容）汇总出的日常敲代码与写字热力图：
-					</p>
+			<div class="card-base onload-animation rounded-[var(--radius-large)] px-6 md:px-9 py-6">
+				<div class="prose dark:prose-invert max-w-none custom-md">
+					<EquipmentList />
 				</div>
-				<KeyboardHeatmap />
+
+				<div class="mt-8 pt-6 border-t border-dashed border-black/10 dark:border-white/10">
+					<h3 class="font-bold text-base md:text-lg text-90 mb-3">指尖轨迹</h3>
+					<div class="flex items-center gap-3.5 mb-4">
+						<img
+							src={url("/icons/22.webp")}
+							alt="努力敲代码"
+							width="64"
+							height="64"
+							class="w-16 h-16 shrink-0 object-contain"
+							loading="lazy"
+							decoding="async"
+						/>
+						<p class="text-75 text-sm leading-relaxed m-0">
+							用自己写的轻量小工具{" "}
+							<a
+								href="https://github.com/Sheyiyuan/keycount"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="text-[var(--primary)] font-medium underline decoration-dashed underline-offset-4"
+							>
+								Keycount
+							</a>
+							（只统计按天击键次数，不记录按键顺序和内容）汇总出的日常敲代码与写字热力图：
+						</p>
+					</div>
+					<KeyboardHeatmap />
+				</div>
 			</div>
 		</section>
 	</div>
 </MainGridLayout>
+
+<style>
+	.project-card:hover {
+		border-color: color-mix(in oklch, var(--primary) 38%, transparent);
+	}
+</style>
