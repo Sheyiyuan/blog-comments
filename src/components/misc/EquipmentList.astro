@@ -1,25 +1,22 @@
 ---
+import antigravityAvatar from "../../content/spec/images/icons/antigravity-avatar.webp";
 import archlinuxIcon from "../../content/spec/images/icons/archlinux.svg";
 import astrbotIcon from "../../content/spec/images/icons/astrbot.png";
-import astroIcon from "../../content/spec/images/icons/astro.svg";
 import caddyIcon from "../../content/spec/images/icons/caddy.svg";
-import codexIcon from "../../content/spec/images/icons/codex.svg";
-import cursorIcon from "../../content/spec/images/icons/cursor.svg";
+import cloudflareIcon from "../../content/spec/images/icons/cloudflare.svg";
+import codexAvatar from "../../content/spec/images/icons/codex-avatar.webp";
+import cursorAvatar from "../../content/spec/images/icons/cursor-avatar.webp";
 import dartIcon from "../../content/spec/images/icons/dart.svg";
 import debianIcon from "../../content/spec/images/icons/debian.svg";
 import dockerIcon from "../../content/spec/images/icons/docker.svg";
+import dshAvatar from "../../content/spec/images/icons/dsh-avatar.webp";
+import dshGoIcon from "../../content/spec/images/icons/dsh-go.svg";
 import edgeIcon from "../../content/spec/images/icons/edge.svg";
-import electronIcon from "../../content/spec/images/icons/electron.svg";
-import fastapiIcon from "../../content/spec/images/icons/fastapi.png";
-import flutterIcon from "../../content/spec/images/icons/flutter.svg";
-import ginIcon from "../../content/spec/images/icons/gin.svg";
 import gitIcon from "../../content/spec/images/icons/git.svg";
 import giteaIcon from "../../content/spec/images/icons/gitea.svg";
 import githubIcon from "../../content/spec/images/icons/github.svg";
 import githubActionsIcon from "../../content/spec/images/icons/github-actions.svg";
 import goIcon from "../../content/spec/images/icons/go.svg";
-import godotIcon from "../../content/spec/images/icons/godot.svg";
-import golandIcon from "../../content/spec/images/icons/goland.svg";
 import hermesIcon from "../../content/spec/images/icons/hermes.svg";
 import javascriptIcon from "../../content/spec/images/icons/javascript.svg";
 import kittyIcon from "../../content/spec/images/icons/kitty.svg";
@@ -30,94 +27,101 @@ import memosIcon from "../../content/spec/images/icons/memos.png";
 import neovimIcon from "../../content/spec/images/icons/neovim.ico";
 import obsidianIcon from "../../content/spec/images/icons/obsidian.svg";
 import onepanelIcon from "../../content/spec/images/icons/onepanel.png";
-import postgresqlIcon from "../../content/spec/images/icons/postgresql.svg";
-import pycharmIcon from "../../content/spec/images/icons/pycharm.svg";
+import opencodeIcon from "../../content/spec/images/icons/opencode.svg";
 import pythonIcon from "../../content/spec/images/icons/python.svg";
-import rIcon from "../../content/spec/images/icons/r.png";
-import reactIcon from "../../content/spec/images/icons/react.svg";
-import redisIcon from "../../content/spec/images/icons/redis.svg";
 import rockyLinuxIcon from "../../content/spec/images/icons/rocky-linux.svg";
-import rstudioIcon from "../../content/spec/images/icons/rstudio.svg";
+import rustIcon from "../../content/spec/images/icons/rust.svg";
 import sealdiceIcon from "../../content/spec/images/icons/sealdice.png";
 import syncthingIcon from "../../content/spec/images/icons/syncthing.png";
 import typescriptIcon from "../../content/spec/images/icons/typescript.svg";
 import typstIcon from "../../content/spec/images/icons/typst.svg";
 import vscodeIcon from "../../content/spec/images/icons/vscode.svg";
-import wailsIcon from "../../content/spec/images/icons/wails.ico";
 import zedIcon from "../../content/spec/images/icons/zed.png";
-import CollapsibleSection from "./CollapsibleSection.astro";
+import { url } from "../../utils/url-utils";
 import ToolCard from "./ToolCard.astro";
 import ToolGroup from "./ToolGroup.astro";
 ---
 
-<CollapsibleSection summary="点击查看牢社严选">
-  <div style="display: flex; flex-direction: column; gap: 24px; margin-top: 20px; text-align: left;">
+<div class="not-prose flex flex-col gap-5 text-left">
+	<ToolGroup title="操作系统" subtitle="Environment">
+		<ToolCard name="Arch Linux" desc="btw" icon={archlinuxIcon} url="https://archlinux.org/" />
+		<ToolCard name="Rocky Linux" desc="不用这个我用 Ubuntu 吗？" icon={rockyLinuxIcon} url="https://rockylinux.org/" />
+		<ToolCard name="macOS" desc="机子是金子做的" icon={macosIcon} url="https://www.apple.com/macos/" iconStyle="background: white; border-radius: 50%; padding: 2px;" />
+		<ToolCard name="Debian" desc="越老越香醇" icon={debianIcon} url="https://www.debian.org/" />
+	</ToolGroup>
 
-    <ToolGroup title="操作系统 (Environment)">
-      <ToolCard name="Arch Linux" desc="ASUS FX507VV (KDE Wayland) / ThinkPad X1C" icon={archlinuxIcon} url="https://archlinux.org/" />
-      <ToolCard name="Rocky Linux" desc="Server" icon={rockyLinuxIcon} url="https://rockylinux.org/" />
-      <ToolCard name="macOS" desc="MacBook Air M2 2022" icon={macosIcon} url="https://www.apple.com/macos/" iconStyle="margin: 0; background: white; border-radius: 50%; padding: 2px;" />
-      <ToolCard name="Debian" desc="Linux 折腾与旧机" icon={debianIcon} url="https://www.debian.org/" />
-    </ToolGroup>
+	<ToolGroup title="效率与日常" subtitle="Productivity">
+		<ToolCard name="雷霆散装 NixOS" desc="unix-configs 散装桌面配置" icon="/images/projects/unix-configs.webp" url="https://github.com/Sheyiyuan/unix-configs" />
+		<ToolCard name="Edge" desc="给 Chrome 机会她不中用啊" icon={edgeIcon} url="https://www.microsoft.com/edge" />
+		<ToolCard name="Feishu" icon={larkIcon} url="https://www.feishu.cn/">
+			<Fragment slot="desc">
+				<span class="lark-reaction-pill">
+					<span
+						class="lark-reaction-emoji"
+						style={`background-image: url('${url("/images/lark/get.webp")}')`}
+						role="img"
+						aria-label="GET"
+					></span>
+					<span class="lark-reaction-sep" aria-hidden="true"></span>
+					<span class="lark-reaction-user">社亦园</span>
+				</span>
+				<span class="lark-reaction-pill">
+					<span
+						class="lark-reaction-emoji"
+						style={`background-image: url('${url("/images/lark/done.webp")}')`}
+						role="img"
+						aria-label="DONE"
+					></span>
+					<span class="lark-reaction-sep" aria-hidden="true"></span>
+					<span class="lark-reaction-user">社亦园</span>
+				</span>
+			</Fragment>
+		</ToolCard>
+		<ToolCard name="Kitty" desc="唯一缺点是太过完美" icon={kittyIcon} url="https://sw.kovidgoyal.net/kitty/" />
+		<ToolCard name="Typst" desc="LaTeX 别给我打电话了" icon={typstIcon} url="https://typst.app/" />
+		<ToolCard name="Obsidian" desc="VS Code 的 markdown 异格" icon={obsidianIcon} url="https://obsidian.md/" />
+		<ToolCard name="Memos" desc="碎片整理了" icon={memosIcon} url="https://usememos.com/" />
+		<ToolCard name="Syncthing" desc="彩虹了，同步了" icon={syncthingIcon} url="https://syncthing.net/" />
+		<ToolCard name="zero-beat" desc="B 站什么时候出单独的音乐软件" icon="/images/projects/zero-beat.webp" url="https://github.com/Sheyiyuan/zero-beat" iconStyle="object-fit: cover; border-radius: 0.5rem;" />
+	</ToolGroup>
 
-    <ToolGroup title="效率 (Productivity)">
-      <ToolCard name="Edge" desc="浏览器" icon={edgeIcon} url="https://www.microsoft.com/edge" />
-      <ToolCard name="Feishu" desc="工作台" icon={larkIcon} url="https://www.feishu.cn/" />
-      <ToolCard name="Kitty" desc="终端模拟器" icon={kittyIcon} url="https://sw.kovidgoyal.net/kitty/" />
-      <ToolCard name="Typst" desc="排版工具" icon={typstIcon} url="https://typst.app/" />
-      <ToolCard name="Obsidian" desc="笔记" icon={obsidianIcon} url="https://obsidian.md/" />
-      <ToolCard name="Memos" desc="笔记" icon={memosIcon} url="https://usememos.com/" />
-      <ToolCard name="Hermes" desc="Agent" icon={hermesIcon} url="https://hermes-agent.nousresearch.com/" />
-      <ToolCard name="Syncthing" desc="文件同步" icon={syncthingIcon} url="https://syncthing.net/" />
-    </ToolGroup>
+	<ToolGroup title="开发与 Coding Agent" subtitle="Development">
+		<ToolCard name="Antigravity" desc="！？极其极其极其？！" icon={antigravityAvatar} url="https://antigravity.google/" iconStyle="object-fit: cover; border-radius: 0.5rem;" />
+		<ToolCard name="Codex" desc="孩子们等我重置额度" icon={codexAvatar} url="https://openai.com/codex/" iconStyle="object-fit: cover; border-radius: 0.5rem;" />
+		<ToolCard name="DeepSeek Harness" desc="Harness 的神" icon={dshAvatar} url="https://www.npmjs.com/package/@deepseek-ai/dsh" iconStyle="object-fit: cover; border-radius: 0.5rem;" />
+		<ToolCard name="Dsh-Go" desc="更适合中国宝宝体质的 T3 Code" icon={dshGoIcon} url="https://github.com/ccch1mneyyy/dsh-Go" />
+		<ToolCard name="Cursor" desc="Claude 以及 OOM 体验卡" icon={cursorAvatar} url="https://cursor.com/" iconStyle="object-fit: cover; border-radius: 0.5rem;" />
+		<ToolCard name="OpenCode" desc="开服装机你有别的选吗" icon={opencodeIcon} url="https://opencode.ai/" />
+		<ToolCard name="Zed" desc="内存不涨价谁用这玩意儿" icon={zedIcon} url="https://zed.dev/" />
+		<ToolCard name="VS Code" desc="IDE 的神" icon={vscodeIcon} url="https://code.visualstudio.com/" />
+		<ToolCard name="Neovim" desc="神的 IDE" icon={neovimIcon} url="https://neovim.io/" />
+	</ToolGroup>
 
-    <ToolGroup title="Bot / TRPG (Bots & TRPG)">
-      <ToolCard name="AstrBot" desc="AI 助手 / Agent 平台" icon={astrbotIcon} url="https://astrbot.app/" />
-      <ToolCard name="SealDice" desc="TRPG 骰娘框架" icon={sealdiceIcon} url="https://dice.weizaima.com/" />
-      <ToolCard name="MaiBot" desc="QQ Bot" icon={maibotIcon} url="https://docs.mai-mai.org/" />
-    </ToolGroup>
+	<ToolGroup title="Personal Agent · Bot" subtitle="Agents & TRPG">
+		<ToolCard name="half-pi" desc="跨设备自托管 AI 助理" icon="/images/projects/half-pi.svg" url="https://github.com/Sheyiyuan/half-pi" />
+		<ToolCard name="Hermes" desc="我最喜欢在记忆里玩俄罗斯方块了" icon={hermesIcon} url="https://hermes-agent.nousresearch.com/" />
+		<ToolCard name="AstrBot" desc="一个 PR 凑出一支结束乐队的含金量" icon={astrbotIcon} url="https://astrbot.app/" />
+		<ToolCard name="SealDice" desc="开发者问题请勿上升至产品" icon={sealdiceIcon} url="https://dice.weizaima.com/" />
+		<ToolCard name="MaiBot" desc="唯一缺点是重" icon={maibotIcon} url="https://docs.mai-mai.org/" />
+	</ToolGroup>
 
-    <ToolGroup title="开发 (Development)">
-      <ToolCard name="Zed" desc="Editor" icon={zedIcon} url="https://zed.dev/" />
-      <ToolCard name="Cursor" desc="IDE" icon={cursorIcon} url="https://cursor.com/" />
-      <ToolCard name="VS Code" desc="IDE" icon={vscodeIcon} url="https://code.visualstudio.com/" />
-      <ToolCard name="Codex" desc="Agent" icon={codexIcon} url="https://openai.com/codex/" />
-      <ToolCard name="GoLand" desc="IDE" icon={golandIcon} url="https://www.jetbrains.com/go/" />
-      <ToolCard name="PyCharm" desc="IDE" icon={pycharmIcon} url="https://www.jetbrains.com/pycharm/" />
-      <ToolCard name="RStudio" desc="IDE" icon={rstudioIcon} url="https://posit.co/products/open-source/rstudio/" />
-      <ToolCard name="Neovim" desc="Editor" icon={neovimIcon} url="https://neovim.io/" />
-      <ToolCard name="Godot" desc="游戏引擎" icon={godotIcon} url="https://godotengine.org/" />
-    </ToolGroup>
+	<ToolGroup title="编程语言" subtitle="Languages">
+		<ToolCard name="TypeScript" desc="伟大，无需多言" icon={typescriptIcon} url="https://www.typescriptlang.org/" />
+		<ToolCard name="JavaScript" desc="路边一条，但是 W3C 标准" icon={javascriptIcon} url="https://developer.mozilla.org/en-US/docs/Web/JavaScript" />
+		<ToolCard name="Go" desc="不留类大人" icon={goIcon} url="https://go.dev/" />
+		<ToolCard name="Rust" desc="~语言神，启动！~孩子们我编译超时启动失败了" icon={rustIcon} url="https://www.rust-lang.org/" />
+		<ToolCard name="Dart" desc="不写这个我写原生吗？" icon={dartIcon} url="https://dart.dev/" />
+		<ToolCard name="Python" desc="我写代码要游标卡尺" icon={pythonIcon} url="https://www.python.org/" />
+	</ToolGroup>
 
-    <ToolGroup title="语言 (Languages)">
-      <ToolCard name="TypeScript" desc="全栈开发" icon={typescriptIcon} url="https://www.typescriptlang.org/" />
-      <ToolCard name="JavaScript" desc="全栈开发" icon={javascriptIcon} url="https://developer.mozilla.org/en-US/docs/Web/JavaScript" />
-      <ToolCard name="Go" desc="后端开发" icon={goIcon} url="https://go.dev/" />
-      <ToolCard name="Python" desc="后端开发 / 数据科学" icon={pythonIcon} url="https://www.python.org/" />
-      <ToolCard name="R" desc="统计分析" icon={rIcon} url="https://www.r-project.org/" />
-      <ToolCard name="Dart" desc="客户端开发" icon={dartIcon} url="https://dart.dev/" />
-    </ToolGroup>
-
-    <ToolGroup title="技术栈 (Technologies)">
-      <ToolCard name="Astro" desc="框架" icon={astroIcon} url="https://astro.build/" />
-      <ToolCard name="React" desc="框架" icon={reactIcon} url="https://react.dev/" />
-      <ToolCard name="Electron" desc="框架" icon={electronIcon} url="https://www.electronjs.org/" />
-      <ToolCard name="Wails" desc="框架" icon={wailsIcon} url="https://wails.io/" />
-      <ToolCard name="Flutter" desc="框架" icon={flutterIcon} url="https://flutter.dev/" />
-      <ToolCard name="FastAPI" desc="框架" icon={fastapiIcon} url="https://fastapi.tiangolo.com/" />
-      <ToolCard name="Gin" desc="框架" icon={ginIcon} url="https://gin-gonic.com/" />
-      <ToolCard name="PostgreSQL" desc="数据库" icon={postgresqlIcon} url="https://www.postgresql.org/" />
-      <ToolCard name="Redis" desc="数据库" icon={redisIcon} url="https://redis.io/" />
-    </ToolGroup>
-    <ToolGroup title="运维/工程 (DevOps & Tools)">
-      <ToolCard name="Docker" desc="DevOps" icon={dockerIcon} url="https://www.docker.com/" />
-      <ToolCard name="Caddy" desc="Web Server" icon={caddyIcon} url="https://caddyserver.com/" />
-      <ToolCard name="1Panel" desc="Server Panel" icon={onepanelIcon} url="https://1panel.cn/" />
-      <ToolCard name="Git" desc="VCS" icon={gitIcon} url="https://git-scm.com/" />
-      <ToolCard name="GitHub" desc="代码托管" icon={githubIcon} url="https://github.com/" />
-      <ToolCard name="Gitea" desc="代码托管" icon={giteaIcon} url="https://about.gitea.com/" />
-      <ToolCard name="GitHub Actions" desc="CI/CD" icon={githubActionsIcon} url="https://github.com/features/actions" />
-    </ToolGroup>
-
-  </div>
-</CollapsibleSection>
+	<ToolGroup title="部署与工程" subtitle="DevOps & Infra">
+		<ToolCard name="Cloudflare" desc="赛博大菩萨✋😭🤚" icon={cloudflareIcon} url="https://www.cloudflare.com/" />
+		<ToolCard name="Docker" desc="吃 root" icon={dockerIcon} url="https://www.docker.com/" />
+		<ToolCard name="Caddy" desc="AAA SSL 证书批发" icon={caddyIcon} url="https://caddyserver.com/" />
+		<ToolCard name="1Panel" desc="Docker 启动器" icon={onepanelIcon} url="https://1panel.cn/" />
+		<ToolCard name="Git" desc="请输入文本" icon={gitIcon} url="https://git-scm.com/" />
+		<ToolCard name="GitHub" desc="~请输入文本 2.0~天天炸服我们用什么？" icon={githubIcon} url="https://github.com/" />
+		<ToolCard name="Gitea" desc="低配机上的真神" icon={giteaIcon} url="https://about.gitea.com/" />
+		<ToolCard name="GitHub Actions" desc="请输入文本 3.0" icon={githubActionsIcon} url="https://github.com/features/actions" />
+	</ToolGroup>
+</div>

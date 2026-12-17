@@ -1,12 +1,33 @@
 ---
 interface Props {
 	title: string;
+	subtitle?: string;
 }
-const { title } = Astro.props;
+const { title, subtitle } = Astro.props;
 ---
-<div style="border: 1px solid rgba(128, 128, 128, 0.2); border-radius: 12px; padding: 20px; background: rgba(128, 128, 128, 0.03);">
-  <h3 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; opacity: 0.9; border: none; padding: 0;">{title}</h3>
-  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px;">
-    <slot />
-  </div>
-</div>
+
+<section class="tool-group not-prose">
+	<div class="flex items-baseline gap-2 mb-3">
+		<span class="w-1.5 h-1.5 rounded-full bg-[var(--primary)] shrink-0 self-center" aria-hidden="true"></span>
+		<h3 class="font-bold text-sm md:text-base text-90 m-0">{title}</h3>
+		{subtitle && (
+			<span class="text-xs font-mono text-50 tracking-wide">{subtitle}</span>
+		)}
+	</div>
+	<div class="tool-group-grid">
+		<slot />
+	</div>
+</section>
+
+<style>
+	.tool-group + .tool-group {
+		padding-top: 1.25rem;
+		border-top: 1px dashed var(--line-divider);
+	}
+
+	.tool-group-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(216px, 1fr));
+		gap: 0.7rem;
+	}
+</style>

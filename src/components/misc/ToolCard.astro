@@ -1,26 +1,118 @@
 ---
 import { Image } from "astro:assets";
+import { url as resolveUrl } from "../../utils/url-utils";
 
 interface Props {
 	name: string;
-	desc: string;
+	desc?: string;
 	icon: string | ImageMetadata;
 	url: string;
 	iconStyle?: string;
 }
-const { name, desc, icon, url, iconStyle = "margin: 0;" } = Astro.props;
+const { name, desc = "", icon, url, iconStyle = "" } = Astro.props;
 
 const isOptimizableRaster = typeof icon !== "string" && icon.format !== "svg";
-const src = typeof icon === "string" ? icon : icon.src;
+const src =
+	typeof icon === "string"
+		? icon.startsWith("/")
+			? resolveUrl(icon)
+			: icon
+		: icon.src;
+
+interface DescToken {
+	text: string;
+	strike: boolean;
+}
+
+function parseDescTokens(input: string): DescToken[] {
+	const tokens: DescToken[] = [];
+	const regex = /~([^~]+)~/g;
+	let lastIndex = 0;
+	let match = regex.exec(input);
+	while (match !== null) {
+		if (match.index > lastIndex) {
+			tokens.push({
+				text: input.slice(lastIndex, match.index),
+				strike: false,
+			});
+		}
+		tokens.push({ text: match[1], strike: true });
+		lastIndex = regex.lastIndex;
+		match = regex.exec(input);
+	}
+	if (lastIndex < input.length) {
+		tokens.push({ text: input.slice(lastIndex), strike: false });
+	}
+	return tokens;
+}
+
+const descTokens = desc ? parseDescTokens(desc) : [];
+const plainDesc = desc.replace(/~([^~]+)~/g, "$1");
+const hasDescSlot = Astro.slots.has("desc");
 ---
-<a href={url} target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit;">
-  {isOptimizableRaster && typeof icon !== "string" ? (
-    <Image src={icon} width={64} height={64} loading="lazy" decoding="async" style={`width: 32px; height: 32px; object-fit: contain; ${iconStyle}`} alt={name} class="m-0" />
-  ) : (
-    <img src={src} width="32" height="32" loading="lazy" decoding="async" style={iconStyle} alt={name} class="m-0" />
-  )}
-  <div style="display: flex; flex-direction: column; gap: 4px;">
-    <span style="font-weight: 600; font-size: 14px; line-height: 1;">{name}</span>
-    <span style="font-size: 12px; opacity: 0.7; line-height: 1;">{desc}</span>
-  </div>
+
+<a
+	href={url}
+	target="_blank"
+	rel="noopener noreferrer"
+	class="tool-card group flex items-center gap-3 px-3.5 py-2.5 rounded-xl no-underline transition-all duration-150"
+>
+	<div class="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center overflow-hidden">
+		{isOptimizableRaster && typeof icon !== "string" ? (
+			<Image
+				src={icon}
+				width={72}
+				height={72}
+				loading="lazy"
+				decoding="async"
+				style={`width: 36px; height: 36px; object-fit: contain; ${iconStyle}`}
+				alt={name}
+				class="m-0 w-9 h-9 object-contain"
+			/>
+		) : (
+			<img
+				src={src}
+				width="36"
+				height="36"
+				loading="lazy"
+				decoding="async"
+				style={iconStyle || undefined}
+				alt={name}
+				class="m-0 w-9 h-9 object-contain"
+			/>
+		)}
+	</div>
+	<div class="min-w-0 flex flex-col gap-0.5">
+		<span class="font-semibold text-sm text-90 leading-snug truncate group-hover:text-[var(--primary)] transition-colors">
+			{name}
+		</span>
+		{hasDescSlot ? (
+			<span class="text-xs text-50 leading-snug inline-flex flex-wrap items-center gap-1.5 mt-0.5">
+				<slot name="desc" />
+			</span>
+		) : descTokens.length > 0 && (
+			<span class="text-xs text-50 leading-snug line-clamp-2" title={plainDesc}>
+				{descTokens.map((token) =>
+					token.strike ? (
+						<del class="opacity-60">{token.text}</del>
+					) : (
+						token.text
+					),
+				)}
+			</span>
+		)}
+	</div>
 </a>
+
+<style>
+	.tool-card {
+		background: color-mix(in oklch, var(--btn-regular-bg) 52%, transparent);
+		border: 1px solid transparent;
+	}
+
+	.tool-card:hover {
+		transform: translateY(-1px);
+		border-color: color-mix(in oklch, var(--primary) 35%, transparent);
+		background: color-mix(in oklch, var(--btn-regular-bg-hover) 72%, transparent);
+	}
+</style>
