@@ -1,0 +1,203 @@
+---
+import ImageWrapper from "@components/misc/ImageWrapper.astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import type { RelatedContentResult } from "@utils/related-content";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+	related: RelatedContentResult;
+	class?: string;
+}
+
+const { related, class: className } = Astro.props;
+const hasItems = related.items.length > 0;
+const itemCount = related.items.length;
+const isSingleItem = itemCount === 1;
+const gridClass =
+	itemCount === 1
+		? "grid grid-cols-1 gap-4"
+		: itemCount === 3
+			? "grid grid-cols-1 sm:grid-cols-3 gap-4"
+			: "grid grid-cols-1 sm:grid-cols-2 gap-4";
+---
+
+{hasItems && (
+	<section
+		data-pagefind-ignore
+		aria-label={related.mode === "series" ? `专题：${related.seriesName}` : "延伸阅读"}
+		class:list={["related-section", className]}
+	>
+		<div class="flex items-center justify-between gap-3 px-2 md:px-3 mb-3">
+			<div class="flex items-center gap-2.5 min-w-0">
+				<div class="w-1 h-5 bg-[var(--primary)] rounded-full shrink-0"></div>
+				<h2 class="font-bold text-lg md:text-xl text-90 truncate">
+					{related.mode === "series" ? `专题 · ${related.seriesName}` : "延伸阅读"}
+				</h2>
+			</div>
+			<span class="text-xs text-50 shrink-0">
+				{related.mode === "series" ? `共 ${related.items.length} 篇` : "按主题关联"}
+			</span>
+		</div>
+
+		{related.mode === "series" ? (
+			<div class="card-base rounded-[var(--radius-large)] p-3 md:p-4">
+				<ol class="flex flex-col gap-1">
+					{related.items.map((item, idx) => {
+						const num = String(idx + 1).padStart(2, "0");
+						return item.isCurrent ? (
+							<li
+								aria-current="page"
+								class="related-series-current flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 bg-[var(--btn-regular-bg)] border"
+							>
+								<div class="flex items-center gap-3 min-w-0">
+									<span class="font-mono text-xs font-bold text-[var(--primary)] shrink-0">
+										{num}
+									</span>
+									<span class="text-sm font-semibold text-90 truncate">
+										{item.title}
+									</span>
+								</div>
+								<span class="text-[0.7rem] font-medium px-2 py-0.5 rounded-full bg-[var(--card-bg)] text-[var(--primary)] shrink-0">
+									阅读中
+								</span>
+							</li>
+						) : (
+							<li>
+								<a
+									href={item.url}
+									class="group flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 transition-colors hover:bg-[var(--btn-plain-bg-hover)]"
+								>
+									<div class="flex items-center gap-3 min-w-0">
+										<span class="font-mono text-xs text-50 group-hover:text-[var(--primary)] transition-colors shrink-0">
+											{num}
+										</span>
+										<span class="text-sm text-75 group-hover:text-[var(--primary)] transition-colors truncate">
+											{item.title}
+										</span>
+									</div>
+									<span class="text-xs font-mono text-30 shrink-0">
+										{formatDateToYYYYMMDD(item.published)}
+									</span>
+								</a>
+							</li>
+						);
+					})}
+				</ol>
+			</div>
+		) : (
+			<div class={gridClass}>
+				{related.items.map((item) => {
+					const hasCover = Boolean(item.image && item.image.trim() !== "");
+					const kindLabel =
+						item.kind === "notes"
+							? i18n(I18nKey.notes)
+							: i18n(I18nKey.passage);
+					const badgeLabel = item.category || kindLabel;
+					const visibleTags = item.matchedTags.slice(0, 2);
+					return (
+						<a
+							href={item.url}
+							class:list={[
+								"related-mini-card card-base group flex rounded-[var(--radius-large)] overflow-hidden transition-all duration-200 hover:-translate-y-0.5",
+								isSingleItem ? "flex-col sm:flex-row" : "flex-col",
+							]}
+						>
+							<div
+								class:list={[
+									"relative overflow-hidden bg-black/5 dark:bg-white/5 shrink-0",
+									isSingleItem
+										? "w-full sm:w-56 aspect-[16/9] sm:aspect-auto sm:min-h-[8.5rem]"
+										: "w-full aspect-[16/9]",
+								]}
+							>
+								{hasCover && item.image ? (
+									<>
+										<ImageWrapper
+											src={item.image}
+											basePath={item.basePath}
+											alt=""
+											loading="lazy"
+											decoding="async"
+											widths={[400, 720]}
+											sizes="(max-width: 640px) 100vw, 420px"
+											class="w-full h-full transition-transform duration-500 ease-out group-hover:scale-105"
+										/>
+										<div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10 opacity-75 group-hover:opacity-55 transition-opacity duration-300"></div>
+									</>
+								) : (
+									<div class="related-cover-fallback w-full h-full flex items-center justify-center relative">
+										<Icon
+											name={
+												item.kind === "notes"
+													? "material-symbols:menu-book-outline-rounded"
+													: "material-symbols:article-outline-rounded"
+											}
+											class="text-5xl text-[var(--primary)] opacity-30 transition-transform duration-300 group-hover:scale-110"
+										/>
+									</div>
+								)}
+
+								<span class="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.7rem] font-medium backdrop-blur-md bg-black/45 text-white/95">
+									{item.kind === "notes" && (
+										<span class="opacity-75">{kindLabel} ·</span>
+									)}
+									<span>{badgeLabel}</span>
+								</span>
+							</div>
+
+							<div class="flex-1 flex flex-col justify-between gap-3 px-4 py-3.5">
+								<h3 class="font-bold text-[0.95rem] leading-snug text-90 line-clamp-2 group-hover:text-[var(--primary)] transition-colors">
+									{item.title}
+								</h3>
+
+								<div class="flex items-center justify-between gap-2 text-xs text-50">
+									<div class="flex items-center gap-1.5 min-w-0 truncate">
+										<span class="font-mono shrink-0">
+											{formatDateToYYYYMMDD(item.published)}
+										</span>
+										{visibleTags.length > 0 && (
+											<span class="truncate text-30">
+												· {visibleTags.map((t) => `#${t}`).join(" ")}
+											</span>
+										)}
+									</div>
+									<Icon
+										name="material-symbols:chevron-right-rounded"
+										class="text-lg text-30 shrink-0 group-hover:text-[var(--primary)] group-hover:translate-x-0.5 transition-all"
+									/>
+								</div>
+							</div>
+						</a>
+					);
+				})}
+			</div>
+		)}
+	</section>
+)}
+
+<style>
+	.related-mini-card:hover {
+		border-color: color-mix(in oklch, var(--primary) 38%, transparent);
+	}
+
+	.related-series-current {
+		border-color: color-mix(in oklch, var(--primary) 28%, transparent);
+	}
+
+	.related-cover-fallback {
+		background:
+			radial-gradient(
+				circle at 22% 20%,
+				color-mix(in oklch, var(--primary) 16%, transparent),
+				transparent 58%
+			),
+			radial-gradient(
+				circle at 82% 85%,
+				color-mix(in oklch, var(--primary) 12%, transparent),
+				transparent 55%
+			),
+			var(--btn-regular-bg);
+	}
+</style>

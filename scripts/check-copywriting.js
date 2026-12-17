@@ -28,8 +28,8 @@ const FW_PUNCT_SPACE =
 const REPEAT_PUNCT = /([！!？?。，])\1+/g;
 const HALFWIDTH_PUNCT_NEAR_CJK =
 	/[\u4e00-\u9fff][,;:!?()]|[,;:!?()][\u4e00-\u9fff]/g;
-const INLINE_CODE_CJK_NO_SPACE =
-	/[\u4e00-\u9fff]`[^`]+`|`[^`]+`[\u4e00-\u9fff]/g;
+const INLINE_CODE_SPAN = /`[^`]+`/g;
+const CJK_CHAR = /[\u4e00-\u9fff]/;
 const LINK_NO_SPACE =
 	/(?<!!)(?:([\u4e00-\u9fffA-Za-z0-9])\[[^\]]+\]\([^)]+\)|\[[^\]]+\]\([^)]+\)([\u4e00-\u9fffA-Za-z0-9]))/g;
 
@@ -172,6 +172,8 @@ function maskProtectedSpans(rawLine) {
 		.replace(/https?:\/\/\S+/g, "URL")
 		.replace(/\$[^$]+\$/g, "MATH")
 		.replace(/`[^`]+`/g, "CODE")
+		.replace(/:[a-zA-Z][\w-]*\[([^\]]*)\](?:\{[^}]*\})?/g, "$1")
+		.replace(/\{([^|｜{}]+)[|｜][^|｜{}]+\}/g, "$1")
 		.replace(/<[^>]+>/g, "");
 }
 
@@ -179,10 +181,20 @@ function checkProseLine(lineno, rawLine, isFrontmatter, mode) {
 	const issues = [];
 
 	if (!isFrontmatter) {
-		for (const m of rawLine.matchAll(INLINE_CODE_CJK_NO_SPACE)) {
-			issues.push(
-				`L${lineno}: 中文与行内代码之间缺少空格 -> ${JSON.stringify(m[0])}`,
-			);
+		for (const m of rawLine.matchAll(INLINE_CODE_SPAN)) {
+			const start = m.index ?? 0;
+			const end = start + m[0].length;
+			const before = start > 0 ? rawLine[start - 1] : "";
+			const after = end < rawLine.length ? rawLine[end] : "";
+			if (CJK_CHAR.test(before) || CJK_CHAR.test(after)) {
+				const snippet = rawLine.slice(
+					Math.max(0, start - 2),
+					Math.min(rawLine.length, end + 2),
+				);
+				issues.push(
+					`L${lineno}: 中文与行内代码之间缺少空格 -> ${JSON.stringify(snippet)}`,
+				);
+			}
 		}
 		const noCodeForLinks = rawLine.replace(/`[^`]+`/g, "CODE");
 		for (const m of noCodeForLinks.matchAll(LINK_NO_SPACE)) {
@@ -192,10 +204,9 @@ function checkProseLine(lineno, rawLine, isFrontmatter, mode) {
 		}
 	}
 
-	const proseWithEmphasis = maskProtectedSpans(rawLine).replace(
-		/^\s*(?:>+\s*|#{1,6}\s+|[-*+]\s+|\d+\.\s+)/,
-		"",
-	);
+	const proseWithEmphasis = maskProtectedSpans(rawLine)
+		.replace(/\s+$/, "")
+		.replace(/^\s*(?:>+\s*|#{1,6}\s+|[-*+]\s+|\d+\.\s+|\[\^[^\]]+\]:\s+)/, "");
 	const prose = proseWithEmphasis.replace(/\*\*|__/g, "");
 
 	if (mode === "tech" && /[“”‘’]/.test(prose)) {
@@ -289,6 +300,7 @@ function checkFile(filePath, mode) {
 	let inFrontmatter = false;
 	let inFence = false;
 	let fenceChar = "";
+	let fenceLen = 0;
 	let inMathBlock = false;
 	let hasCurlyQuotes = false;
 	let hasCornerQuotes = false;
@@ -324,12 +336,19 @@ function checkFile(filePath, mode) {
 		const fenceMatch = stripped.match(/^(`{3,}|~{3,})/);
 		if (fenceMatch) {
 			const marker = fenceMatch[1][0];
+			const len = fenceMatch[1].length;
 			if (!inFence) {
 				inFence = true;
 				fenceChar = marker;
-			} else if (marker === fenceChar) {
+				fenceLen = len;
+			} else if (
+				marker === fenceChar &&
+				len >= fenceLen &&
+				stripped.slice(len).trim() === ""
+			) {
 				inFence = false;
 				fenceChar = "";
+				fenceLen = 0;
 			}
 			continue;
 		}

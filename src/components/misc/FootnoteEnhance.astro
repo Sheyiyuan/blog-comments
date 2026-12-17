@@ -1,0 +1,73 @@
+---
+interface Props {
+	label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<span class="hidden" data-footnote-label-i18n={label} aria-hidden="true"></span>
+
+<!-- 脚本用于处理脚注的 i18n 和样式，不修改原 DOM 以便 SEO -->
+<script is:inline>
+	(() => {
+		const updateFootnotes = () => {
+			const labelSource = document.querySelector('[data-footnote-label-i18n]');
+			const translatedFootnote = labelSource?.getAttribute('data-footnote-label-i18n');
+			const footnoteLabel = document.getElementById('footnote-label');
+			if (footnoteLabel && translatedFootnote) {
+				footnoteLabel.innerText = translatedFootnote;
+				footnoteLabel.classList.remove('sr-only');
+			}
+			const backRefs = document.querySelectorAll('.data-footnote-backref');
+			backRefs.forEach((backRef) => {
+				if (backRef.classList.contains('footnote-backref-icon')) return;
+				backRef.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>`;
+				backRef.classList.add('footnote-backref-icon');
+			});
+		};
+
+		updateFootnotes();
+
+		if (window.__kirariFootnoteEnhanced) return;
+		window.__kirariFootnoteEnhanced = true;
+
+		const handleFootnoteBackClick = (e) => {
+			const target = e.target instanceof Element ? e.target : null;
+			const backRef = target?.closest('.data-footnote-backref');
+			if (!backRef) return;
+
+			const href = backRef.getAttribute('href');
+			if (!href || !href.startsWith('#')) return;
+
+			const targetId = href.substring(1);
+			const targetElement = document.getElementById(targetId);
+			if (!targetElement) return;
+
+			e.preventDefault();
+			e.stopPropagation();
+
+			const offset = 120;
+			const offsetPosition =
+				targetElement.getBoundingClientRect().top + window.scrollY - offset;
+
+			window.scrollTo({
+				top: offsetPosition,
+				behavior: 'smooth',
+			});
+
+			history.pushState(null, '', `#${targetId}`);
+		};
+
+		document.addEventListener('click', handleFootnoteBackClick, true);
+
+		const bindSwupHook = () => {
+			if (window.__kirariFootnoteSwupBound || !window.swup?.hooks?.on) return;
+			window.__kirariFootnoteSwupBound = true;
+			window.swup.hooks.on('page:view', updateFootnotes);
+		};
+
+		bindSwupHook();
+		document.addEventListener('swup:enable', bindSwupHook);
+	})();
+</script>
