@@ -23,6 +23,7 @@ import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badg
 import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.mjs";
 import { BilibiliComponent } from "./src/plugins/rehype-component-bilibili.mjs";
 import { GithubCardComponent } from "./src/plugins/rehype-component-github-card.mjs";
+import { LarkReactionComponent } from "./src/plugins/rehype-component-lark.mjs";
 import { rehypeHeadingHierarchy } from "./src/plugins/rehype-heading-hierarchy.mjs";
 import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkEssaysGallery } from "./src/plugins/remark-essays-gallery.js";
@@ -226,6 +227,7 @@ export default defineConfig({
 					components: {
 						github: GithubCardComponent,
 						bilibili: BilibiliComponent,
+						lark: LarkReactionComponent,
 						note: (x, y) => AdmonitionComponent(x, y, "note"),
 						tip: (x, y) => AdmonitionComponent(x, y, "tip"),
 						important: (x, y) => AdmonitionComponent(x, y, "important"),

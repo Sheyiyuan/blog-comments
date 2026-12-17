@@ -236,6 +236,53 @@
   }
 }
 
+/* Feishu/Lark-style inline reaction pill (shared by :lark[...] Markdown directive and EquipmentList) */
+.lark-reaction-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.5rem 0.16rem 0.35rem;
+  border-radius: 9999px;
+  background: rgb(51 112 255 / 0.15);
+  color: rgb(31 58 115 / 0.9);
+  font-size: 0.75rem;
+  line-height: 1.15;
+  vertical-align: middle;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.dark .lark-reaction-pill {
+  background: rgb(78 131 253 / 0.22);
+  color: rgb(206 224 255 / 0.92);
+}
+
+.lark-reaction-emoji {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.lark-reaction-sep {
+  width: 1px;
+  height: 0.65rem;
+  background: currentColor;
+  opacity: 0.22;
+  flex-shrink: 0;
+}
+
+.lark-reaction-user {
+  font-weight: 500;
+}
+
+.custom-md .lark-reaction-pill {
+  margin: 0 0.15rem;
+}
+
 /* In-article search locate highlights (CSS Custom Highlight API + fallback) */
 ::highlight(search-hit) {
     background-color: oklch(0.86 0.12 var(--hue) / 0.45);
