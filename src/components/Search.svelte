@@ -724,7 +724,7 @@ onMount(() => {
 </button>
 
 <!-- search panel -->
-<div id="search-panel" class="float-panel float-panel-closed search-panel scroll-soft absolute md:w-[34rem]
+<div id="search-panel" class="float-panel float-panel-closed search-panel scroll-soft absolute md:w-[34rem] max-w-[calc(100vw-2rem)]
 top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2.5">
 
     <!-- search bar inside panel for phone/tablet -->

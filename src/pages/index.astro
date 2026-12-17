@@ -153,7 +153,7 @@ const interval = 50;
 	                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
 	                    <a
 	                        href={url("/passage/")}
-	                        class="group rounded-xl p-3.5 flex flex-col justify-between gap-2 border border-black/[0.07] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.03] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--primary)]/40 hover:bg-[var(--btn-plain-bg-hover)]"
+	                        class="camp-waypoint group rounded-xl p-3.5 flex flex-col justify-between gap-2 border border-black/[0.07] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.03] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--btn-plain-bg-hover)]"
 	                    >
 	                        <div class="flex items-center justify-between gap-2">
 	                            <span class="inline-flex items-center gap-2 font-bold text-sm text-90 group-hover:text-[var(--primary)] transition-colors">
@@ -167,7 +167,7 @@ const interval = 50;
 
 	                    <a
 	                        href={url("/essays/")}
-	                        class="group rounded-xl p-3.5 flex flex-col justify-between gap-2 border border-black/[0.07] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.03] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--primary)]/40 hover:bg-[var(--btn-plain-bg-hover)]"
+	                        class="camp-waypoint group rounded-xl p-3.5 flex flex-col justify-between gap-2 border border-black/[0.07] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.03] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--btn-plain-bg-hover)]"
 	                    >
 	                        <div class="flex items-center justify-between gap-2">
 	                            <span class="inline-flex items-center gap-2 font-bold text-sm text-90 group-hover:text-[var(--primary)] transition-colors">
@@ -181,7 +181,7 @@ const interval = 50;
 
 	                    <a
 	                        href={url("/projects/")}
-	                        class="group rounded-xl p-3.5 flex flex-col justify-between gap-2 border border-black/[0.07] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.03] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--primary)]/40 hover:bg-[var(--btn-plain-bg-hover)]"
+	                        class="camp-waypoint group rounded-xl p-3.5 flex flex-col justify-between gap-2 border border-black/[0.07] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.03] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--btn-plain-bg-hover)]"
 	                    >
 	                        <div class="flex items-center justify-between gap-2">
 	                            <span class="inline-flex items-center gap-2 font-bold text-sm text-90 group-hover:text-[var(--primary)] transition-colors">
@@ -316,6 +316,10 @@ const interval = 50;
 </MainGridLayout>
 
 <style>
+	.camp-waypoint:hover {
+		border-color: color-mix(in oklch, var(--primary) 40%, transparent);
+	}
+
 	.camp-signature-watermark {
 		-webkit-mask-image: var(--sig-url);
 		mask-image: var(--sig-url);

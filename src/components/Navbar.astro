@@ -121,7 +121,7 @@ const backgroundColorStyle = `background-color: color-mix(in oklch, ${background
                                 </div>
                             </a>
                             <div class="nav-dropdown-menu absolute left-1/2 top-full pt-2 z-50">
-                                <div class="nav-dropdown-panel float-panel min-w-[8.5rem] p-1.5 flex flex-col gap-0.5 shadow-xl">
+                                <div class="nav-dropdown-panel float-panel min-w-[8.5rem] max-w-[calc(100vw-1.5rem)] p-1.5 flex flex-col gap-0.5 shadow-xl">
                                     {l.children.map((child, idx) => {
                                         const childActive =
                                             isActiveLink(child.url, currentPath, child.external) ||
@@ -284,7 +284,7 @@ if (document.readyState === 'loading') {
     visibility: hidden;
     pointer-events: none;
     transform-origin: top center;
-    transform: translate(-50%, -8px) scale(0.95);
+    transform: translate(calc(-50% + var(--dropdown-shift, 0px)), -8px) scale(0.95);
     transition:
         opacity 140ms ease-out,
         transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -296,7 +296,7 @@ if (document.readyState === 'loading') {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transform: translate(-50%, 0) scale(1);
+    transform: translate(calc(-50% + var(--dropdown-shift, 0px)), 0) scale(1);
     transition:
         opacity 200ms cubic-bezier(0.16, 1, 0.3, 1),
         transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -428,6 +428,46 @@ function updateNavActive() {
     if (document.activeElement instanceof HTMLElement && document.activeElement.closest('.nav-dropdown')) {
         document.activeElement.blur();
     }
+}
+
+function clampDropdownMenu(group) {
+    const menu = group.querySelector('.nav-dropdown-menu');
+    const panel = group.querySelector('.nav-dropdown-panel');
+    if (!(menu instanceof HTMLElement) || !(panel instanceof HTMLElement)) return;
+
+    const margin = 12;
+    const triggerRect = group.getBoundingClientRect();
+    const panelWidth = panel.offsetWidth;
+    if (!panelWidth) return;
+
+    const centerX = triggerRect.left + triggerRect.width / 2;
+    let shift = 0;
+    const leftEdge = centerX - panelWidth / 2;
+    const rightEdge = centerX + panelWidth / 2;
+
+    if (rightEdge > window.innerWidth - margin) {
+        shift = window.innerWidth - margin - rightEdge;
+    } else if (leftEdge < margin) {
+        shift = margin - leftEdge;
+    }
+
+    menu.style.setProperty('--dropdown-shift', `${Math.round(shift)}px`);
+}
+
+if (!window.__kirariNavDropdownClampBound) {
+    window.__kirariNavDropdownClampBound = true;
+    const onEnter = (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        const group = target?.closest?.('[data-nav-group]');
+        if (group instanceof HTMLElement) clampDropdownMenu(group);
+    };
+    document.addEventListener('pointerenter', onEnter, true);
+    document.addEventListener('focusin', onEnter);
+    window.addEventListener('resize', () => {
+        document.querySelectorAll('[data-nav-group]').forEach((group) => {
+            if (group instanceof HTMLElement) clampDropdownMenu(group);
+        });
+    }, { passive: true });
 }
 
 updateNavActive();

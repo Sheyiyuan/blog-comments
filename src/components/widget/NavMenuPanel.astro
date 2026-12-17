@@ -19,7 +19,7 @@ const flatLinks: FlatNavLink[] = links.flatMap((link) =>
 	link.children && link.children.length > 0 ? link.children : [link],
 );
 ---
-<div id="nav-menu-panel" class:list={["float-panel float-panel-closed absolute transition-all fixed right-4 px-2 py-2"]}>
+<div id="nav-menu-panel" class:list={["float-panel float-panel-closed transition-all fixed right-4 max-w-[calc(100vw-2rem)] px-2 py-2"]}>
     {flatLinks.map((link, idx) => {
         const active =
             isActiveLink(link.url, currentPath, link.external) ||

@@ -15,46 +15,60 @@ import { Icon } from "astro-icon/components";
     </div>
 </div>
 
-<style lang="stylus">
-.back-to-top-wrapper
-    width: 3.75rem
-    height: 3.75rem
-    position: absolute
-    right: 0
-    top: 0
-    pointer-events: none
+<style>
+.back-to-top-wrapper {
+	position: fixed;
+	right: max(1rem, calc(50% - var(--page-width) / 2 - 5rem));
+	bottom: 11.75rem;
+	z-index: 40;
+	width: 3.75rem;
+	height: 3.75rem;
+	pointer-events: none;
+}
 
-.back-to-top-btn
-    color: var(--primary)
-    font-size: 2.25rem
-    font-weight: bold
-    border: none
-    position: fixed
-    bottom: 10rem
-    opacity: 1
-    cursor: pointer
-    transform: translateX(5rem)
-    pointer-events: auto
-    i
-        font-size: 1.75rem
-    &.hide
-        transform: translateX(5rem) scale(0.9)
-        opacity: 0
-        pointer-events: none
-    &:active
-      transform: translateX(5rem) scale(0.9)
+.back-to-top-btn {
+	color: var(--primary);
+	font-size: 2.25rem;
+	font-weight: bold;
+	border: none;
+	position: relative;
+	width: 3.75rem;
+	height: 3.75rem;
+	opacity: 1;
+	cursor: pointer;
+	transform: scale(1);
+	pointer-events: auto;
+}
 
-.back-to-top-ring
-    contain: layout paint
-    .ring-track
-        stroke: var(--primary)
-        opacity: 0.14
-    .ring-fill
-        stroke: var(--primary)
-        stroke-linecap: round
-        stroke-dasharray: 100
-        stroke-dashoffset: 100
+.back-to-top-btn i {
+	font-size: 1.75rem;
+}
 
+.back-to-top-btn.hide {
+	transform: scale(0.9);
+	opacity: 0;
+	pointer-events: none;
+}
+
+.back-to-top-btn:active {
+	transform: scale(0.9);
+}
+
+.back-to-top-ring {
+	contain: layout paint;
+}
+
+.back-to-top-ring .ring-track {
+	stroke: var(--primary);
+	opacity: 0.14;
+}
+
+.back-to-top-ring .ring-fill {
+	stroke: var(--primary);
+	stroke-linecap: round;
+	stroke-dasharray: 100;
+	stroke-dashoffset: 100;
+}
 </style>
 
 <script is:raw is:inline>

@@ -209,7 +209,12 @@
 }
 
 .nav-link-active {
-    @apply before:scale-100 before:bg-[var(--btn-plain-bg-hover)] text-[var(--primary)];
+    @apply text-[var(--primary)];
+}
+
+.btn-plain.scale-animation.nav-link-active,
+.expand-animation.nav-link-active {
+    @apply before:scale-100 before:bg-[var(--btn-plain-bg-hover)];
 }
 
 .nav-menu-active {

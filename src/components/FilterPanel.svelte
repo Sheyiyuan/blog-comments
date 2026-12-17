@@ -191,16 +191,28 @@ function place(): void {
 	}
 	const rect = anchorEl.getBoundingClientRect();
 	const margin = 12;
-	const width = Math.min(PANEL_WIDTH, window.innerWidth - 32);
-	const maxHeight = Math.min(PANEL_MAX_HEIGHT, window.innerHeight - 112);
+	const measuredWidth = panelEl?.offsetWidth ?? 0;
+	const measuredHeight = panelEl?.offsetHeight ?? 0;
+	const width = Math.min(
+		measuredWidth > 0 ? measuredWidth : PANEL_WIDTH,
+		window.innerWidth - margin * 2,
+	);
+	const height = Math.min(
+		measuredHeight > 0 ? measuredHeight : PANEL_MAX_HEIGHT,
+		window.innerHeight - 96,
+	);
 
 	let left = rect.right + 14;
 	if (left + width > window.innerWidth - margin) {
-		left = Math.max(margin, window.innerWidth - width - margin);
+		const leftSide = rect.left - width - 14;
+		left =
+			leftSide >= margin
+				? leftSide
+				: Math.max(margin, window.innerWidth - width - margin);
 	}
 	const top = Math.max(
 		84,
-		Math.min(rect.top - 12, window.innerHeight - maxHeight - margin),
+		Math.min(rect.top - 12, window.innerHeight - height - margin),
 	);
 	panelStyle = `left:${Math.round(left)}px;top:${Math.round(top)}px;`;
 }
@@ -240,10 +252,12 @@ async function openFor(
 	place();
 	open = true;
 	await tick();
+	place();
 
 	if (mode === "click") panelEl?.focus();
 	await ensureItems();
 	await tick();
+	place();
 	// the search box only exists once the index has loaded
 	if (mode === "click" && open && trigger.dataset.filterFocus === "tags") {
 		tagInputEl?.focus();
